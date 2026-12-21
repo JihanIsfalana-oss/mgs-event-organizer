@@ -131,6 +131,18 @@ dist
 # pnpm
 .pnpm-store
 
+# Supabase local runtime artifacts
+supabase/.temp/
+
+# Cloudflare / Wrangler local artifacts
+.wrangler/
+.dev.vars
+
+# Local uploads and generated files
+uploads/
+.tmp/
+temp/
+
 # yarn v3
 .pnp.*
 .yarn/*
@@ -155,3 +167,22 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Editor and IDE settings
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+.idea/
+*.swp
+*.swo
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Optional deployment artifacts
+.vercel/
