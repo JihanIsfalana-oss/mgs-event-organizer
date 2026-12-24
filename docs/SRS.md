@@ -8,7 +8,7 @@ Informasi Dokumen| Keterangan
 Nama Sistem| MG’S Event Organizer — Company Profile & Event Management System
 Nama Perusahaan| MG’S Event Organizer
 Identitas Brand| Majestic Grande (sesuai logo terlampir)
-Versi Dokumen| 1.2.7
+Versi Dokumen| 1.2.8
 Status| Revised Draft
 Tanggal Pembaruan| 24 Desember 2026
 Standar Acuan| IEEE 29148-inspired SRS structure
@@ -521,7 +521,7 @@ Prioritas: P0.
 
 FR-PAY-001 — Manual Payment Coordination
 
-Seluruh event berbayar. Besar biaya dan skema pembayaran disepakati khusus untuk setiap tenant melalui WhatsApp dan dicatat admin pada pendaftaran di dashboard; tidak ada tarif tetap per event atau stand. Skema yang dapat disepakati adalah DP diikuti pelunasan atau pembayaran lunas sekaligus. Tenant membayar secara manual melalui admin MG’S, bukan melalui payment gateway. Website mengarahkan tenant ke WhatsApp admin dengan template pesan yang menyertakan profil tenant dan pilihan event/tenant. Detail rekening dan ketentuan pembayaran diinformasikan oleh admin; nomor WhatsApp/rekening tujuan belum ditetapkan dalam SRS.
+Seluruh event berbayar. Total biaya dan nominal DP (jika dipilih) disepakati khusus untuk setiap tenant melalui WhatsApp dan dicatat admin pada pendaftaran di dashboard; tidak ada tarif/nominal DP tetap per event atau stand. Skema yang dapat disepakati adalah DP diikuti pelunasan atau pembayaran lunas sekaligus. Tenant membayar secara manual melalui admin MG’S, bukan melalui payment gateway. Website mengarahkan tenant ke WhatsApp admin dengan template pesan yang menyertakan profil tenant dan pilihan event/tenant. Detail rekening dan ketentuan pembayaran diinformasikan oleh admin; nomor WhatsApp/rekening tujuan belum ditetapkan dalam SRS.
 
 Prioritas: P0.
 
@@ -993,6 +993,7 @@ Atribut:
 - contact_email
 - agreed_fee_amount (total biaya yang disepakati tenant dengan admin; nilai presisi/tipe database perlu ditetapkan)
 - payment_plan (full_payment atau down_payment_then_balance)
+- agreed_down_payment_amount (nominal DP yang disepakati; nullable untuk full_payment)
 - registration_data
 - registration_status
 - created_at
@@ -1366,7 +1367,7 @@ NFR-SEC-PRI-02 — Data pribadi tenant dan pendaftar tidak boleh ditampilkan kep
 
   12.3 Payment Rules
 
-- BR-PAY-01 — Seluruh event berbayar; tarif dan skema (DP lalu pelunasan atau lunas sekaligus) dinegosiasikan khusus untuk setiap tenant melalui WhatsApp dan dicatat pada pendaftarannya. Pembayaran dilakukan manual (transfer atau cash) dengan koordinasi tenant dan admin MG’S. Bukti dan catatan setiap pembayaran diverifikasi admin melalui dashboard.
+- BR-PAY-01 — Seluruh event berbayar; total tarif, nominal DP, dan skema (DP lalu pelunasan atau lunas sekaligus) dinegosiasikan khusus untuk setiap tenant melalui WhatsApp dan dicatat pada pendaftarannya. Pembayaran dilakukan manual (transfer atau cash) dengan koordinasi tenant dan admin MG’S. Bukti dan catatan setiap pembayaran diverifikasi admin melalui dashboard.
 - BR-PAY-02 — Tenant mengirimkan bukti pembayaran kepada admin di luar website; admin berwenang yang mencatat pembayaran dan mengunggah buktinya melalui dashboard.
 - BR-PAY-03 — Pembayaran harus diverifikasi oleh admin berwenang.
 - BR-PAY-04 — Pembayaran yang ditolak harus memiliki alasan.
@@ -1379,7 +1380,7 @@ NFR-SEC-PRI-02 — Data pribadi tenant dan pendaftar tidak boleh ditampilkan kep
 - BR-TEN-CAN-02 — Jika tenant membatalkan lebih dari tujuh hari sebelum loading, pembayaran tidak dikembalikan dan tenant tidak wajib mencari pengganti.
 - BR-TEN-CAN-03 — Jika tenant membatalkan dalam rentang enam sampai satu hari sebelum loading, pembayaran DP/cash tidak dikembalikan dan tenant wajib mencari tenant pengganti.
 - BR-TEN-CAN-04 — Jika MG’S membatalkan event, seluruh pembayaran yang sudah diterima dari tenant dikembalikan.
-- BR-TEN-CAN-05 — Pembayaran dan verifikasinya tetap manual melalui admin dashboard. Human error pada pencatatan/verifikasi dapat memicu pembatalan otomatis yang keliru; catatan pembayaran harus dapat diaudit dan diperiksa sebelum/ketika pembatalan dijalankan. Nominal DP per tenant, waktu pembayaran DP/pelunasan, batas penggantian, dan definisi waktu kalender yang tepat harus ditentukan sebelum otomasi.
+- BR-TEN-CAN-05 — Pembayaran dan verifikasinya tetap manual melalui admin dashboard. Human error pada pencatatan/verifikasi dapat memicu pembatalan otomatis yang keliru; catatan pembayaran harus dapat diaudit dan diperiksa sebelum/ketika pembatalan dijalankan. Tenggat DP/pelunasan, batas penggantian, dan definisi waktu kalender yang tepat harus ditentukan sebelum otomasi.
 
   12.5 Budget Constraints
 
@@ -1697,8 +1698,8 @@ Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item ya
 7. **Dikonfirmasi** — Pendaftaran sistem hanya mencakup tenant, bukan pengunjung.
 8. **Dikonfirmasi** — Tenant dapat mendaftar online melalui website atau offline melalui janji temu/WhatsApp admin.
 9. **Dikonfirmasi** — Semua event memiliki biaya pendaftaran.
-10. **Sebagian dikonfirmasi** — Semua event berbayar; tarif dinegosiasikan per tenant melalui WhatsApp dan dicatat admin pada pendaftaran. Skema dapat berupa DP lalu pelunasan atau lunas sekaligus, sesuai kesepakatan tenant/admin. Pembayaran manual (transfer atau cash) dicatat dan diverifikasi admin di dashboard; rekening tidak ditampilkan/dikunci pada website. Nominal DP per tenant, tenggat DP/pelunasan, serta presisi nilai uang yang disimpan masih harus ditentukan.
-11. **Sebagian dikonfirmasi** — Pendaftaran yang belum lunas dibatalkan otomatis tujuh hari sebelum loading berdasarkan data pembayaran yang diverifikasi admin; human error pada input/verifikasi dicatat sebagai risiko. Jika tenant membatalkan lebih dari tujuh hari sebelumnya, tidak ada refund dan tidak wajib mencari pengganti. Jika membatalkan 1–6 hari sebelumnya, tidak ada refund dan wajib mencari pengganti. Pembatalan oleh MG’S mengembalikan seluruh pembayaran. Batas waktu tepat untuk pembatalan tenant yang sudah lunas pada hari ke-7, definisi "loading", alur persetujuan pengganti, dan nilai DP/pelunasan masih perlu ditetapkan.
+10. **Sebagian dikonfirmasi** — Semua event berbayar; total tarif dan (jika dipilih) nominal DP dinegosiasikan per tenant melalui WhatsApp dan dicatat admin. Skema dapat berupa DP lalu pelunasan atau lunas sekaligus. Pembayaran manual (transfer atau cash) dicatat dan diverifikasi admin di dashboard; rekening tidak ditampilkan/dikunci pada website. Tenggat DP/pelunasan dan presisi nilai uang yang disimpan masih harus ditentukan.
+11. **Sebagian dikonfirmasi** — Pendaftaran yang belum lunas dibatalkan otomatis tujuh hari sebelum loading berdasarkan data pembayaran yang diverifikasi admin; human error pada input/verifikasi dicatat sebagai risiko. Jika tenant membatalkan lebih dari tujuh hari sebelumnya, tidak ada refund dan tidak wajib mencari pengganti. Jika membatalkan 1–6 hari sebelumnya, tidak ada refund dan wajib mencari pengganti. Pembatalan oleh MG’S mengembalikan seluruh pembayaran. Batas waktu tepat untuk pembatalan tenant yang sudah lunas pada hari ke-7, definisi "loading", alur persetujuan pengganti, dan tenggat DP/pelunasan masih perlu ditetapkan.
 12. **Sebagian dikonfirmasi** — Formulir membedakan perusahaan dan perorangan; field rinci untuk tiap tipe tenant masih harus ditentukan.
 13. **Sebagian dikonfirmasi** — Tenant memilih stand dari stok yang masih kosong. Kapan pilihan mengunci alokasi final dan bagaimana menangani penahanan/kedaluwarsa pilihan masih perlu ditetapkan.
 14. **Dikonfirmasi** — Identitas utama website menggunakan warna pastel yang lembut, sesuai logo pink/lavender/putih/gold dan makna brand megah namun santai/ramah. Tema kampanye tiap event tetap dapat berbeda.
@@ -1768,6 +1769,7 @@ Version| Date| Description
 1.2.5| 24 December 2026| Klarifikasi kebijakan pembayaran manual transfer/cash, pembatalan otomatis pendaftaran belum lunas tujuh hari sebelum loading, refund/pengganti berdasarkan waktu pembatalan tenant, refund penuh apabila MG’S membatalkan, dan risiko human error verifikasi admin
 1.2.6| 24 December 2026| Konfirmasi tarif dinegosiasikan per tenant melalui WhatsApp dan nominal kesepakatan dicatat admin pada pendaftaran; kebijakan DP/termin tetap terbuka
 1.2.7| 24 December 2026| Konfirmasi pilihan skema pembayaran per tenant: DP lalu pelunasan atau lunas sekaligus; nominal DP dan tenggat pembayaran masih menunggu konfirmasi
+1.2.8| 24 December 2026| Konfirmasi nominal DP dinegosiasikan per tenant bersama total biaya; tenggat pembayaran dan presisi nominal masih terbuka
 
 Appendix C — Technical Baseline
 
