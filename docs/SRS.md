@@ -8,7 +8,7 @@ Informasi Dokumen| Keterangan
 Nama Sistem| MG’S Event Organizer — Company Profile & Event Management System
 Nama Perusahaan| MG’S Event Organizer
 Identitas Brand| Majestic Grande (sesuai logo terlampir)
-Versi Dokumen| 1.2.4
+Versi Dokumen| 1.2.5
 Status| Revised Draft
 Tanggal Pembaruan| 24 Desember 2026
 Standar Acuan| IEEE 29148-inspired SRS structure
@@ -301,6 +301,12 @@ Sistem harus menyediakan halaman utama yang menampilkan:
 
 Prioritas: P0.
 
+FR-REG-007 — Automatic Cancellation for Unpaid Registration
+
+Sistem harus otomatis membatalkan pendaftaran tenant yang belum melunasi jumlah pembayaran yang diwajibkan pada waktu tujuh hari sebelum loading event. Pemeriksaan pembayaran harus menggunakan catatan pembayaran yang telah diverifikasi admin melalui dashboard, bukan hanya file bukti yang diunggah. Pembatalan otomatis harus mencatat alasan dan waktu pada audit log serta melepaskan kuota/stand sesuai aturan alokasi. Nilai tagihan, DP/pelunasan, tanggal loading, dan status verifikasi harus tersedia dan tervalidasi sebelum job pembatalan berjalan.
+
+Prioritas: P0.
+
 FR-PUB-002 — Company Profile
 
 Sistem harus menyediakan halaman profil perusahaan yang memuat:
@@ -327,6 +333,12 @@ Sistem harus menampilkan layanan perusahaan, termasuk:
 Konten layanan dapat dikelola oleh admin.
 
 Prioritas: P1.
+
+FR-PAY-007 — Manual Refund Recording
+
+Jika MG’S membatalkan event, seluruh pembayaran yang telah diterima dari tenant harus dikembalikan. Admin mencatat pengembalian dana manual pada dashboard agar jumlah dan aktivitasnya dapat diaudit. Tenant yang membatalkan tidak menerima refund; kewajiban mencari pengganti mengikuti waktu pembatalan (BR-TEN-CAN-02 sampai BR-TEN-CAN-04).
+
+Prioritas: P0.
 
 FR-PUB-004 — Event Schedule
 
@@ -413,11 +425,13 @@ Data event meliputi:
 - Description.
 - Start date.
 - End date.
+- Loading date and time (used for the seven-day unpaid-registration cancellation rule).
 - Venue (referensi ke tabel venues).
 - Address (secara default diambil dari data venue; aturan override alamat per event masih harus ditetapkan, lihat bagian 19 butir 22).
 - Event category (enum tetap: bazaar, exhibition, promotion, community_event, atau corporate_event).
 - Registration deadline.
 - Tenant-specific registration fee negotiated with admin over WhatsApp and recorded on that registration (no fixed event/stand price).
+- Loading date/time (basis rule automatic unpaid cancellation).
 - Quota.
 - Event status.
 - Cover image.
@@ -716,6 +730,8 @@ Sistem mencatat aktivitas penting, seperti:
 - Perubahan status pembayaran.
 - Pengelolaan akun admin.
 - Perubahan permission.
+- Pembatalan pendaftaran otomatis karena belum lunas.
+- Pencatatan refund manual.
 
 Prioritas: P0.
 
@@ -752,8 +768,8 @@ Prioritas: P0.
 4. Calon tenant mengisi informasi pendaftaran dan memilih stand yang masih tersedia apabila event menggunakan stand.
 5. Sistem memvalidasi data, mencegah duplikasi berdasarkan email per event, lalu membuat kode registrasi unik.
 6. Sistem menyimpan pendaftaran dan menampilkan tautan WhatsApp admin dengan template berisi profil tenant serta pilihannya.
-7. Tenant menghubungi admin melalui WhatsApp untuk memperoleh informasi pembayaran manual.
-8. Admin mencatat pembayaran serta mengunggah bukti yang diterima melalui dashboard.
+7. Tenant dan admin menyepakati biaya khusus tenant serta pembayaran secara manual melalui WhatsApp.
+8. Admin mencatat nominal tagihan yang disepakati serta pembayaran, lalu mengunggah bukti yang diterima melalui dashboard.
 9. Admin memverifikasi atau menolak pembayaran; sistem menyimpan perubahan status dan riwayatnya.
 
 6.4 Payment Workflow
@@ -919,6 +935,7 @@ Atribut:
 - start_date
 - end_date
 - registration_deadline
+- loading_at
 - venue_id
 - category (enum: bazaar, exhibition, promotion, community_event, corporate_event)
 - event_status (lihat 8.6)
@@ -1092,6 +1109,21 @@ Atribut:
 - reason
 - created_at
 
+17. payment_refunds (usulan)
+
+Mencatat pengembalian dana manual, termasuk refund penuh ketika MG’S membatalkan event.
+
+Atribut:
+
+- id
+- registration_id
+- amount
+- reason
+- recorded_by
+- refunded_at
+- notes
+- created_at
+
   8.3 Database Relationship
 
 Relasi utama:
@@ -1099,6 +1131,7 @@ Relasi utama:
 - Satu event dapat memiliki banyak registration.
 - Satu tenant dapat mengikuti banyak event.
 - Satu registration dapat memiliki satu atau lebih catatan pembayaran sesuai kebijakan pembayaran.
+- Satu registration dapat memiliki catatan refund apabila dana dikembalikan.
 - Satu venue dapat digunakan oleh banyak event.
 - Kategori event disimpan sebagai enum pada event.
 - Pendaftaran tenant dibedakan menjadi perusahaan atau perorangan.
@@ -1338,7 +1371,15 @@ NFR-SEC-PRI-02 — Data pribadi tenant dan pendaftar tidak boleh ditampilkan kep
 - BR-PAY-05 — Status pembayaran harus tercatat.
 - BR-PAY-06 — Nilai biaya dinyatakan dalam rupiah. Ketentuan presisi/penyimpanan uang sebagai nilai integer tanpa desimal belum dikonfirmasi (lihat bagian 19 butir 10).
 
-  12.4 Budget Constraints
+  12.4 Tenant Cancellation Rules
+
+- BR-TEN-CAN-01 — Tujuh hari sebelum waktu loading event, sistem otomatis membatalkan pendaftaran yang belum lunas menurut total pembayaran yang diverifikasi admin di dashboard.
+- BR-TEN-CAN-02 — Jika tenant membatalkan lebih dari tujuh hari sebelum loading, pembayaran tidak dikembalikan dan tenant tidak wajib mencari pengganti.
+- BR-TEN-CAN-03 — Jika tenant membatalkan dalam rentang enam sampai satu hari sebelum loading, pembayaran DP/cash tidak dikembalikan dan tenant wajib mencari tenant pengganti.
+- BR-TEN-CAN-04 — Jika MG’S membatalkan event, seluruh pembayaran yang sudah diterima dari tenant dikembalikan.
+- BR-TEN-CAN-05 — Pembayaran dan verifikasinya tetap manual melalui admin dashboard. Human error pada pencatatan/verifikasi dapat memicu pembatalan otomatis yang keliru; catatan pembayaran harus dapat diaudit dan diperiksa sebelum/ketika pembatalan dijalankan. Nominal DP per tenant, waktu pembayaran DP/pelunasan, batas penggantian, dan definisi waktu kalender yang tepat harus ditentukan sebelum otomasi.
+
+  12.5 Budget Constraints
 
 BR-BUD-01 — Target anggaran awal pengembangan adalah Rp0.
 
@@ -1431,6 +1472,10 @@ Sistem dapat dinyatakan memenuhi kebutuhan MVP apabila:
 20. Kuota tidak terlampaui pada pendaftaran bersamaan.
 21. Transisi status yang tidak diizinkan ditolak oleh database.
 22. Super Admin pertama dapat dibuat melalui prosedur bootstrap yang didokumentasikan.
+23. Pendaftaran yang belum lunas otomatis dibatalkan tujuh hari sebelum loading berdasarkan jumlah pembayaran yang diverifikasi admin; bukti yang belum diverifikasi tidak dihitung lunas.
+24. Pembatalan oleh tenant lebih dari tujuh hari sebelum loading tidak mendapat refund dan tidak wajib menyediakan pengganti; pembatalan 1–6 hari sebelumnya tidak mendapat refund dan wajib menyediakan pengganti.
+25. Pembatalan event oleh MG’S mengembalikan seluruh pembayaran yang diterima dan dicatat untuk audit.
+26. Catatan verifikasi pembayaran, pembatalan otomatis, dan refund dapat ditelusuri melalui actor, timestamp, alasan, serta jumlah pembayaran/refund terkait.
 
 ---
 
@@ -1456,6 +1501,8 @@ Pengujian terhadap:
 - RLS policies.
 - Registration workflow.
 - Payment workflow.
+- Automated unpaid-registration cancellation and manual refund recording.
+- Cancellation/refund rules by event loading date and verified payment total.
 - Fungsi kuota pada database dengan pendaftaran paralel.
 - Transisi status yang tidak diizinkan.
 
@@ -1624,6 +1671,7 @@ Informasi event berubah| Informasi publik tidak akurat| Event management dinamis
 Kesalahan permission| Kebocoran data| RLS dan pengujian authorization
 Bukti pembayaran tidak valid| Kesalahan verifikasi| Proses verifikasi manual
 File upload berbahaya| Risiko keamanan| Validasi dan pembatasan file
+Human error pada pencatatan/verifikasi admin| Pendaftaran lunas salah dianggap belum lunas dan dibatalkan otomatis| Validasi input, audit trail, dan rekonsiliasi pembayaran sebelum/ketika job pembatalan berjalan
 Data personel| Risiko privasi| Publikasikan hanya kontak yang disetujui; telepon Dewi, Robert, dan Chelsy telah disetujui (3.2)
 Kuota terlampaui| Masalah operasional| Validasi transaksi dan kuota
 Perubahan layanan gratis| Biaya tambahan| Pemantauan kuota dan batas layanan
@@ -1648,7 +1696,7 @@ Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item ya
 8. **Dikonfirmasi** — Tenant dapat mendaftar online melalui website atau offline melalui janji temu/WhatsApp admin.
 9. **Dikonfirmasi** — Semua event memiliki biaya pendaftaran.
 10. **Sebagian dikonfirmasi** — Semua event berbayar. Pembayaran manual (transfer atau cash) dicatat dan diverifikasi admin di dashboard; rekening tidak ditampilkan/dikunci pada website. Detail tarif, skema pembayaran, tenggat pembayaran, serta presisi nilai uang yang disimpan masih harus ditentukan.
-11. **Belum dikonfirmasi** — Kebijakan pembatalan pendaftaran, refund, dan penggantian tenant.
+11. **Sebagian dikonfirmasi** — Pendaftaran yang belum lunas dibatalkan otomatis tujuh hari sebelum loading berdasarkan data pembayaran yang diverifikasi admin; human error pada input/verifikasi dicatat sebagai risiko. Jika tenant membatalkan lebih dari tujuh hari sebelumnya, tidak ada refund dan tidak wajib mencari pengganti. Jika membatalkan 1–6 hari sebelumnya, tidak ada refund dan wajib mencari pengganti. Pembatalan oleh MG’S mengembalikan seluruh pembayaran. Batas waktu tepat untuk pembatalan tenant yang sudah lunas pada hari ke-7, definisi "loading", alur persetujuan pengganti, dan nilai DP/pelunasan masih perlu ditetapkan.
 12. **Sebagian dikonfirmasi** — Formulir membedakan perusahaan dan perorangan; field rinci untuk tiap tipe tenant masih harus ditentukan.
 13. **Sebagian dikonfirmasi** — Tenant memilih stand dari stok yang masih kosong. Kapan pilihan mengunci alokasi final dan bagaimana menangani penahanan/kedaluwarsa pilihan masih perlu ditetapkan.
 14. **Dikonfirmasi** — Identitas utama website menggunakan warna pastel yang lembut, sesuai logo pink/lavender/putih/gold dan makna brand megah namun santai/ramah. Tema kampanye tiap event tetap dapat berbeda.
@@ -1715,6 +1763,7 @@ Version| Date| Description
 1.2.2| 24 December 2026| Penetapan Node.js 18.20.8 dikonfirmasi owner dengan alasan macOS Catalina 10.15.7 pada saat itu; pengunci versi dependency; pembatasan npm; dan butir 28 untuk pengujian E2E
 1.2.3| 24 December 2026| Hasil uji Playwright di macOS Catalina: chromium-headless-shell ditolak pada mac10.15; pembaruan butir 28
 1.2.4| 24 December 2026| Konfirmasi owner untuk identitas perusahaan, venue, pendaftaran tenant, alur pembayaran WhatsApp/manual, status, duplikasi email, upload bukti oleh admin, batas file, WIB, kategori enum, dan arah visual; decision log diperbarui
+1.2.5| 24 December 2026| Klarifikasi kebijakan pembayaran manual transfer/cash, pembatalan otomatis pendaftaran belum lunas tujuh hari sebelum loading, refund/pengganti berdasarkan waktu pembatalan tenant, refund penuh apabila MG’S membatalkan, dan risiko human error verifikasi admin
 
 Appendix C — Technical Baseline
 
