@@ -8,7 +8,7 @@ Informasi Dokumen| Keterangan
 Nama Sistem| MG’S Event Organizer — Company Profile & Event Management System
 Nama Perusahaan| MG’S Event Organizer
 Identitas Brand| Majestic Grande (sesuai logo terlampir)
-Versi Dokumen| 1.2.3
+Versi Dokumen| 1.2.4
 Status| Revised Draft
 Tanggal Pembaruan| 24 Desember 2026
 Standar Acuan| IEEE 29148-inspired SRS structure
@@ -124,14 +124,14 @@ Identitas perusahaan berdasarkan dokumen yang diberikan:
 
 Atribut| Informasi
 Nama perusahaan| MG’S Event Organizer
-Nama brand pada logo| Majestic Grande
+Kepanjangan resmi MG’S dan nama brand pada logo| Majestic Grande
 Bidang usaha| Event Organizer
 Email| mgseventorganizer12@gmail.com
 Instagram| @mgseventorganizer12
 Website| Belum ditentukan
 Logo| Menggunakan logo MG’S Majestic Grande terlampir
 
-Nama brand Majestic Grande diambil dari tulisan pada logo. Nama resmi perusahaan untuk penggunaan administratif tetap perlu mengikuti konfirmasi perusahaan.
+MG’S merupakan singkatan resmi dari Majestic Grande. Nama resmi perusahaan untuk kebutuhan administratif adalah MG’S Event Organizer.
 
 2.2 Company Profile
 
@@ -207,7 +207,7 @@ Chelsy| Creative & Proposal Executive| 085772321790
 
 Catatan:
 
-- Nomor kontak harus dikonfirmasi sebelum dipublikasikan pada website.
+- Dewi, Robert, dan Chelsy menyetujui publikasi nomor kontak yang tercantum pada SRS.
 - Nomor Om Ferry belum tersedia dan tidak boleh diisi dengan data perkiraan.
 - Data jabatan personel bukan penentu otomatis hak akses sistem.
 - Jabatan organisasi dan role aplikasi merupakan dua hal berbeda.
@@ -381,11 +381,13 @@ Sistem harus menampilkan email, akun media sosial, dan informasi kontak perusaha
 
 Prioritas: P0.
 
+Kontak telepon Dewi, Robert, dan Chelsy pada bagian 3.2 telah disetujui untuk dipublikasikan. Nomor Om Ferry tidak tersedia dan tidak boleh diperkirakan.
+
 FR-PUB-008 — Inquiry Form
 
 Pengunjung dapat mengirim pertanyaan atau inquiry melalui formulir website.
 
-Formulir harus dilindungi dari pengiriman otomatis melalui pembatasan laju (rate limit) dan mekanisme anti-spam. Jenis mekanisme belum ditetapkan (lihat bagian 19 butir 18).
+Formulir harus dilindungi dari pengiriman otomatis melalui pembatasan laju (rate limit) dan mekanisme anti-spam. Mekanisme masih harus dipilih (lihat bagian 19 butir 18).
 
 Data minimal:
 
@@ -412,9 +414,10 @@ Data event meliputi:
 - Start date.
 - End date.
 - Venue (referensi ke tabel venues).
-- Address (diambil dari data venue, kecuali ditetapkan lain; lihat bagian 19 butir 22).
-- Event category (lihat bagian 19 butir 21).
+- Address (secara default diambil dari data venue; aturan override alamat per event masih harus ditetapkan, lihat bagian 19 butir 22).
+- Event category (enum tetap: bazaar, exhibition, promotion, community_event, atau corporate_event).
 - Registration deadline.
+- Tenant-specific registration fee negotiated with admin over WhatsApp and recorded on that registration (no fixed event/stand price).
 - Quota.
 - Event status.
 - Cover image.
@@ -457,9 +460,9 @@ Prioritas: P0.
 
 FR-REG-001 — Registration Form
 
-Sistem menyediakan formulir pendaftaran sesuai jenis pendaftaran yang diaktifkan untuk suatu event.
+Pendaftaran pada sistem hanya untuk tenant. Formulir harus membedakan tenant perusahaan dan tenant perorangan. Calon tenant dapat memulai pendaftaran melalui website atau menghubungi admin melalui WhatsApp maupun janji temu offline.
 
-Jenis pendaftaran harus dapat dikonfigurasi sesuai kebutuhan event. Konfigurasi jenis pendaftaran dan field formulir disimpan di database, bukan di frontend (usulan; lihat 8.2 dan bagian 19 butir 26).
+Field rinci formulir masih harus dikonfirmasi (lihat bagian 19 butir 12 dan 26). Setelah pendaftaran online, sistem menyediakan tindakan untuk membuka WhatsApp admin dengan template pesan berisi profil tenant dan pilihan tenant/event. Nomor WhatsApp admin harus dikonfigurasi, bukan dikarang atau dikunci dalam kode.
 
 Prioritas: P0.
 
@@ -477,7 +480,7 @@ Prioritas: P0.
 
 FR-REG-004 — Registration Status
 
-Pengguna dapat memeriksa status pendaftaran menggunakan kode registrasi dan email yang didaftarkan (usulan). Hanya pendaftar yang sah yang dapat melihat status tersebut (lihat bagian 19 butir 17).
+Tenant dapat memeriksa status pendaftaran menggunakan kode registrasi dan email yang didaftarkan. Hanya pendaftar yang dapat memberikan kedua data tersebut yang dapat melihat statusnya.
 
 Prioritas: P1.
 
@@ -494,7 +497,7 @@ Prioritas: P0.
 
 FR-REG-006 — Duplicate Prevention
 
-Sistem harus menyediakan mekanisme pencegahan pendaftaran ganda sesuai identitas dan aturan masing-masing event. Identitas pembanding per event belum ditetapkan (lihat bagian 19 butir 16).
+Sistem harus mencegah lebih dari satu pendaftaran tenant dengan email yang sama untuk event yang sama. Perbandingan email dan pembuatan pendaftaran harus aman terhadap permintaan bersamaan.
 
 Prioritas: P0.
 
@@ -502,15 +505,15 @@ Prioritas: P0.
 
 5.4 Payment Management
 
-FR-PAY-001 — Manual Bank Transfer
+FR-PAY-001 — Manual Payment Coordination
 
-Sistem mendukung pembayaran melalui transfer bank manual.
+Seluruh event berbayar. Tenant membayar secara manual melalui admin MG’S, bukan melalui payment gateway. Website mengarahkan tenant ke WhatsApp admin dengan template pesan yang menyertakan profil tenant dan pilihan event/tenant. Detail tarif, rekening, dan ketentuan pembayaran diinformasikan oleh admin; nomor WhatsApp/rekening tujuan belum ditetapkan dalam SRS.
 
 Prioritas: P0.
 
 FR-PAY-002 — Payment Proof Upload
 
-Pengguna dapat mengunggah bukti pembayaran. Unggahan dari pengguna anonim harus dibatasi berdasarkan ukuran, tipe file, dan frekuensi (lihat 11.4 dan bagian 19 butir 19).
+Tenant mengirimkan bukti pembayaran kepada admin di luar website. Hanya admin terautentikasi dengan permission yang sesuai yang dapat mencatat pembayaran dan mengunggah bukti melalui dashboard. Pengguna publik/anonim tidak dapat mengunggah bukti pembayaran. File dibatasi ke JPG/JPEG, PNG, atau PDF dengan ukuran maksimum 10 MB (lihat 11.4).
 
 Prioritas: P0.
 
@@ -528,7 +531,7 @@ Prioritas: P0.
 
 FR-PAY-005 — Payment History
 
-Sistem menyimpan riwayat status pembayaran pada entitas payment_status_history (usulan; lihat bagian 19 butir 25).
+Sistem menyimpan setiap perubahan status pembayaran secara terpisah dari activity log, menggunakan entitas payment_status_history.
 
 Prioritas: P0.
 
@@ -548,6 +551,7 @@ Sistem menyimpan informasi tenant.
 
 Data dapat meliputi:
 
+- Tipe tenant: perusahaan atau perorangan.
 - Nama usaha.
 - Nama penanggung jawab.
 - Email.
@@ -573,7 +577,7 @@ Prioritas: P0.
 
 FR-TEN-004 — Stand Allocation
 
-Sistem mendukung pencatatan alokasi stand apabila event menggunakan sistem stand.
+Untuk event dengan stand, tenant memilih stand yang masih tersedia sesuai stok. Sistem harus menampilkan ketersediaan terkini dan mencegah satu stand dialokasikan kepada lebih dari satu tenant. Detail kapan pilihan dikunci sebagai alokasi final masih perlu ditetapkan (lihat bagian 19 butir 13).
 
 Prioritas: P1.
 
@@ -744,34 +748,30 @@ Prioritas: P0.
 
 1. Pengguna memilih event.
 2. Pengguna membuka halaman detail.
-3. Pengguna membuka formulir pendaftaran.
-4. Pengguna mengisi informasi.
-5. Sistem memvalidasi data.
-6. Sistem membuat kode registrasi.
-7. Sistem menyimpan pendaftaran.
-8. Pengguna mengikuti instruksi pembayaran jika biaya pendaftaran diberlakukan.
-9. Admin memproses pendaftaran sesuai aturan event.
+3. Calon tenant memilih pendaftaran online dan tipe tenant (perusahaan atau perorangan), atau menghubungi admin melalui WhatsApp/janji temu offline.
+4. Calon tenant mengisi informasi pendaftaran dan memilih stand yang masih tersedia apabila event menggunakan stand.
+5. Sistem memvalidasi data, mencegah duplikasi berdasarkan email per event, lalu membuat kode registrasi unik.
+6. Sistem menyimpan pendaftaran dan menampilkan tautan WhatsApp admin dengan template berisi profil tenant serta pilihannya.
+7. Tenant menghubungi admin melalui WhatsApp untuk memperoleh informasi pembayaran manual.
+8. Admin mencatat pembayaran serta mengunggah bukti yang diterima melalui dashboard.
+9. Admin memverifikasi atau menolak pembayaran; sistem menyimpan perubahan status dan riwayatnya.
 
 6.4 Payment Workflow
 
-1. Pengguna melakukan transfer bank.
-2. Pengguna mengunggah bukti pembayaran.
-3. Sistem menyimpan bukti pembayaran.
-4. Admin membuka daftar pembayaran.
-5. Admin memeriksa bukti.
-6. Admin menyetujui atau menolak pembayaran.
-7. Sistem memperbarui status.
-8. Sistem mencatat aktivitas verifikasi.
+1. Tenant menghubungi admin melalui WhatsApp dan menerima instruksi pembayaran manual.
+2. Tenant membayar di luar sistem dan mengirimkan bukti kepada admin.
+3. Admin mencatat transaksi serta mengunggah bukti melalui dashboard.
+4. Admin memeriksa bukti lalu menyetujui atau menolak pembayaran dengan alasan.
+5. Sistem memperbarui status pembayaran/pendaftaran dan mencatat audit serta riwayat status.
 
 6.5 Tenant Workflow
 
 1. Calon tenant melihat event.
-2. Calon tenant mengisi data pendaftaran sesuai formulir.
-3. Sistem menyimpan data.
-4. Admin memeriksa data tenant.
-5. Admin memperbarui status pengajuan.
-6. Jika disetujui, tenant dapat dikaitkan dengan event.
-7. Admin mengelola informasi stand apabila digunakan.
+2. Calon tenant memilih tipe perusahaan atau perorangan dan mendaftar melalui website, WhatsApp, atau janji temu.
+3. Untuk pendaftaran web, tenant mengisi formulir dan memilih stand yang masih tersedia jika event menyediakan stand.
+4. Sistem menyimpan pendaftaran dan membuka koordinasi lanjutan melalui WhatsApp admin.
+5. Admin memeriksa data serta memperbarui status tenant/pendaftaran.
+6. Tenant dan admin mengoordinasikan pembayaran manual; admin mencatat pembayaran dan bukti melalui dashboard.
 
 ---
 
@@ -920,7 +920,7 @@ Atribut:
 - end_date
 - registration_deadline
 - venue_id
-- category_id (usulan; lihat bagian 19 butir 21)
+- category (enum: bazaar, exhibition, promotion, community_event, corporate_event)
 - event_status (lihat 8.6)
 - quota
 - cover_image
@@ -962,17 +962,18 @@ Atribut:
 
 7. event_registrations
 
-Menyimpan pendaftaran tenant atau peserta sesuai jenis pendaftaran event.
+Menyimpan pendaftaran tenant untuk suatu event.
 
-Catatan: kolom kontak pendaftar non-tenant belum tersedia sebagai kolom khusus. Usulannya menambahkan contact_name, contact_email, dan contact_phone agar dapat diuji dan diindeks (lihat bagian 19 butir 26).
+Tipe tenant hanya perusahaan atau perorangan. Field rinci formulir masih harus dikonfirmasi (lihat bagian 19 butir 12 dan 26).
 
 Atribut:
 
 - id
 - event_id
-- tenant_id (nullable jika pendaftaran bukan tenant)
+- tenant_id
 - registration_code
-- registration_type
+- tenant_type (company atau individual)
+- contact_email
 - registration_data
 - registration_status
 - created_at
@@ -987,7 +988,7 @@ Atribut:
 - id
 - registration_id
 - amount
-- payment_method
+- payment_method (bank_transfer atau cash)
 - payment_status (lihat 8.6)
 - payment_proof_path
 - verified_by
@@ -1053,42 +1054,23 @@ Atribut:
 - details
 - created_at
 
-13. event_categories (usulan)
+13. event category enum
 
-Menyimpan kategori event. Nilai awal belum ditetapkan (lihat bagian 19 butir 21).
+Kategori event berupa enum tetap: bazaar, exhibition, promotion, community_event, corporate_event. Enum bukan entitas/tabel referensi.
 
-Atribut:
+14. tenant_type enum
 
-- id
-- category_name
-- slug
-- is_active
-- created_at
-- updated_at
+Tipe tenant untuk pendaftaran: company (perusahaan) atau individual (perorangan). Tipe ini disimpan sebagai enum, bukan tabel.
 
-14. registration_types (usulan)
+15. registration_form_fields (usulan)
 
-Menyimpan jenis pendaftaran per event sebagai konfigurasi yang dapat diubah admin (FR-REG-001).
+Jika formulir tetap dikonfigurasi per event, entitas ini menyimpan field per event dan tenant_type. Keputusan konfigurasi dan field aktual masih terbuka (bagian 19 butir 26).
 
 Atribut:
 
 - id
 - event_id
-- type_key
-- label
-- fee_amount
-- is_active
-- created_at
-- updated_at
-
-15. registration_form_fields (usulan)
-
-Menyimpan field formulir untuk setiap jenis pendaftaran.
-
-Atribut:
-
-- id
-- registration_type_id
+- tenant_type
 - field_key
 - label
 - field_type
@@ -1096,9 +1078,9 @@ Atribut:
 - options
 - sort_order
 
-16. payment_status_history (usulan)
+16. payment_status_history
 
-Menyimpan riwayat perubahan status pembayaran (FR-PAY-005).
+Menyimpan riwayat perubahan status pembayaran secara terpisah dari activity_logs (FR-PAY-005).
 
 Atribut:
 
@@ -1118,9 +1100,8 @@ Relasi utama:
 - Satu tenant dapat mengikuti banyak event.
 - Satu registration dapat memiliki satu atau lebih catatan pembayaran sesuai kebijakan pembayaran.
 - Satu venue dapat digunakan oleh banyak event.
-- Satu kategori event dapat dimiliki banyak event.
-- Satu event dapat memiliki banyak jenis pendaftaran.
-- Satu jenis pendaftaran memiliki banyak field formulir.
+- Kategori event disimpan sebagai enum pada event.
+- Pendaftaran tenant dibedakan menjadi perusahaan atau perorangan.
 - Satu pembayaran memiliki banyak entri riwayat status.
 - Satu admin dapat memiliki banyak permission.
 - Satu permission dapat diberikan kepada banyak admin.
@@ -1132,15 +1113,16 @@ Relasi utama:
 2. Gunakan foreign key untuk menjaga integritas relasi.
 3. Gunakan unique constraint pada slug event.
 4. Gunakan unique constraint pada registration code.
-5. Gunakan constraint untuk mencegah nilai pembayaran negatif.
-6. Gunakan timestamp untuk audit perubahan.
-7. Gunakan transaksi untuk operasi yang memengaruhi kuota dan status pendaftaran.
-8. Gunakan kebijakan yang konsisten untuk mencegah pendaftaran ganda.
+5. Gunakan unique constraint gabungan pada event_id dan contact_email untuk mencegah pendaftaran ganda.
+6. Gunakan constraint untuk mencegah nilai pembayaran negatif.
+7. Gunakan timestamp untuk audit perubahan.
+8. Gunakan transaksi untuk operasi yang memengaruhi kuota, stand, dan status pendaftaran.
 9. Hindari penghapusan permanen pada data transaksi penting apabila masih diperlukan untuk audit.
-10. Penghitungan kuota dilakukan di database melalui fungsi PostgreSQL dengan penguncian baris pada event. Frontend tidak boleh menghitung kuota secara terpisah.
+10. Penghitungan kuota dan ketersediaan stand dilakukan di database melalui fungsi PostgreSQL dengan penguncian baris. Frontend tidak boleh menghitung ketersediaan secara terpisah.
 11. Transisi status hanya diizinkan sesuai 8.6 dan ditegakkan di database.
 12. Tabel activity_logs hanya dapat ditulis melalui trigger atau fungsi database, bukan langsung dari client, dan tidak dapat diubah atau dihapus oleh Basic Admin.
 13. Tabel payment_status_history diisi otomatis saat status pembayaran berubah.
+14. Job pembatalan otomatis hanya membatalkan registration jika jumlah pembayaran terverifikasi belum memenuhi kewajiban pembayaran yang tercatat; bukti yang baru diunggah tanpa verifikasi tidak dihitung sebagai pembayaran lunas.
 
 8.5 Storage Specification
 
@@ -1156,31 +1138,30 @@ Bukti pembayaran harus disimpan pada bucket privat.
 
 Akses file harus diberikan melalui kebijakan akses yang sesuai.
 
-Batas ukuran dan tipe file belum ditetapkan secara angka (lihat bagian 19 butir 19). Usulan awal untuk bukti pembayaran: JPG, PNG, atau PDF.
+Bukti pembayaran hanya dapat diunggah oleh admin berwenang melalui dashboard, ke bucket privat, dengan tipe JPG/JPEG, PNG, atau PDF dan ukuran maksimum 10 MB. Pengguna publik/anonim tidak memiliki izin upload.
 
 ---
 
-8.6 Status Definitions (Usulan, Belum Dikonfirmasi)
+8.6 Status Definitions (Disetujui)
 
-Nilai status berikut merupakan usulan awal berdasarkan FR-EVT, FR-REG, FR-PAY, FR-TEN, dan alur pada bagian 6. Nilai ini harus dikonfirmasi sebelum migrasi database dibuat (lihat bagian 19 butir 15).
+Nilai status berikut disetujui untuk implementasi berdasarkan FR-EVT, FR-REG, FR-PAY, FR-TEN, dan alur pada bagian 6.
 
 event_status: draft, published, closed, cancelled.
 
-- Transisi yang diusulkan: draft ke published, published ke closed, published ke cancelled, closed ke cancelled.
-- Transisi closed ke published (membuka kembali pendaftaran) belum ditetapkan.
+- Transisi yang disetujui: draft ke published, published ke closed, published ke cancelled, closed ke cancelled.
+- Transisi closed ke published (membuka kembali pendaftaran) belum ditetapkan (lihat bagian 19 butir 15).
 
 registration_status: submitted, awaiting_payment, confirmed, rejected, cancelled.
 
-- Pendaftaran tanpa biaya langsung menjadi confirmed setelah validasi.
-- Pendaftaran berbayar masuk ke awaiting_payment, lalu menjadi confirmed setelah pembayaran diverifikasi.
+- Seluruh event berbayar. Pendaftaran masuk ke awaiting_payment setelah data pendaftaran diterima; menjadi confirmed setelah pembayaran diverifikasi.
 
 payment_status: pending, submitted, verified, rejected.
 
-- Transisi: pending ke submitted (bukti diunggah), submitted ke verified, submitted ke rejected (alasan wajib), rejected ke submitted (unggah ulang).
+- Transisi: pending ke submitted (admin mencatat pembayaran dan mengunggah bukti), submitted ke verified, submitted ke rejected (alasan wajib), rejected ke submitted (admin mencatat pembayaran/bukti pengganti).
 
 tenant_status: submitted, approved, rejected, inactive.
 
-Aturan implementasi: nilai status dibatasi oleh constraint database. Transisi di luar daftar di atas ditolak oleh database, tidak hanya oleh frontend. Setiap perubahan status tercatat sesuai FR-AUD-001.
+Aturan implementasi: nilai status dibatasi oleh constraint database. Transisi di luar daftar di atas ditolak oleh database, tidak hanya oleh frontend. Setiap perubahan status tercatat sesuai FR-AUD-001 dan riwayat pembayaran sesuai FR-PAY-005.
 
 ---
 
@@ -1205,7 +1186,7 @@ File logo asli harus dipertahankan sebagai sumber master.
 
 Identitas visual website harus menggunakan logo tersebut secara proporsional dan tidak mengubah bentuk utama logo.
 
-Lampiran schedule Bazaar 2027 menggunakan gaya visual navy, gold, dan putih. Logo perusahaan menggunakan kombinasi pink, lavender, putih, dan gold.
+Identitas website utama menggunakan palet pastel yang lembut dengan pink, lavender, putih, dan gold sebagai referensi dari logo MG’S Majestic Grande. Arah visual brand menyeimbangkan kesan megah pada event dengan pengelolaan yang santai dan ramah. Lampiran schedule Bazaar 2027 menggunakan gaya visual navy, gold, dan putih sebagai tema kampanye event.
 
 Sistem tidak boleh mengunci satu tema visual untuk seluruh event. Tema kampanye event dapat disesuaikan tanpa mengubah identitas utama perusahaan.
 
@@ -1307,8 +1288,8 @@ NFR-CMP-01 — Sistem harus dapat diakses melalui perangkat desktop, tablet, dan
 
   11.4 File Upload Security
 
-- NFR-SEC-UPL-01 — Batasi tipe file.
-- NFR-SEC-UPL-02 — Batasi ukuran file.
+- NFR-SEC-UPL-01 — Bukti pembayaran hanya dapat diunggah oleh admin berwenang melalui dashboard; pengguna publik/anonim tidak dapat mengunggahnya.
+- NFR-SEC-UPL-02 — Batasi file ke JPG/JPEG, PNG, atau PDF dengan ukuran maksimum 10 MB.
 - NFR-SEC-UPL-03 — Validasi file yang diunggah.
 - NFR-SEC-UPL-04 — Gunakan bucket privat untuk dokumen sensitif.
 - NFR-SEC-UPL-05 — Hindari penggunaan nama file asli sebagai satu-satunya identitas file.
@@ -1337,25 +1318,25 @@ NFR-SEC-PRI-02 — Data pribadi tenant dan pendaftar tidak boleh ditampilkan kep
 - BR-GEN-06 — Event yang telah ditutup tidak menerima pendaftaran baru.
 - BR-GEN-07 — Status pembayaran harus dapat ditelusuri.
 - BR-GEN-08 — Perubahan status penting harus dicatat.
-- BR-GEN-09 — Seluruh tanggal dan batas waktu disimpan dalam UTC dan ditampilkan dalam WIB (Asia/Jakarta). Usulan; lihat bagian 19 butir 20.
+- BR-GEN-09 — Tanggal dan waktu operasional ditampilkan dan ditafsirkan dalam WIB (Asia/Jakarta, UTC+07:00). Zona tampilan telah dikonfirmasi; format penyimpanan timestamp database (UTC atau WIB) masih perlu ditetapkan (lihat bagian 19 butir 20).
 
   12.2 Registration Rules
 
 - BR-REG-01 — Setiap pendaftaran harus memiliki kode unik.
 - BR-REG-02 — Pendaftaran harus memenuhi validasi.
-- BR-REG-03 — Pendaftaran ganda harus dicegah sesuai aturan event.
+- BR-REG-03 — Satu alamat email hanya dapat digunakan untuk satu pendaftaran tenant pada event yang sama.
 - BR-REG-04 — Pendaftaran harus terkait dengan event yang valid.
 - BR-REG-05 — Kuota tidak boleh terlampaui.
 - BR-REG-06 — Penanganan kuota harus aman terhadap pendaftaran bersamaan.
 
   12.3 Payment Rules
 
-- BR-PAY-01 — Metode pembayaran awal menggunakan transfer bank manual.
-- BR-PAY-02 — Bukti pembayaran harus diunggah.
+- BR-PAY-01 — Seluruh event berbayar. Pembayaran dilakukan manual (transfer atau cash) dengan koordinasi tenant dan admin MG’S. Bukti dan catatan setiap pembayaran diverifikasi admin melalui dashboard.
+- BR-PAY-02 — Tenant mengirimkan bukti pembayaran kepada admin di luar website; admin berwenang yang mencatat pembayaran dan mengunggah buktinya melalui dashboard.
 - BR-PAY-03 — Pembayaran harus diverifikasi oleh admin berwenang.
 - BR-PAY-04 — Pembayaran yang ditolak harus memiliki alasan.
 - BR-PAY-05 — Status pembayaran harus tercatat.
-- BR-PAY-06 — Nilai uang disimpan dalam rupiah tanpa desimal. Usulan; perlu dikonfirmasi bersama rekening tujuan (lihat bagian 19 butir 10).
+- BR-PAY-06 — Nilai biaya dinyatakan dalam rupiah. Ketentuan presisi/penyimpanan uang sebagai nilai integer tanpa desimal belum dikonfirmasi (lihat bagian 19 butir 10).
 
   12.4 Budget Constraints
 
@@ -1390,15 +1371,13 @@ Jl. Haji R. Rasuna Said Kav. B 7, Setiabudi, Kuningan, Jakarta Selatan, 12910.
 
 Gedung Pertamina (Wisma Tugu)
 
-Alamat pada poster:
-Jl. H. R. Rasuna Said Kav. C No. 7–9, RT.3/RW.1, Karet, Kecamatan Setiabudi, Kota Jakarta Selatan, 12940.
+Alamat final yang dikonfirmasi:
+Jl. H. R. Rasuna Said Kavling C No. 7-9, RT. 3/RW. 1, Kuningan, Karet Kuningan, Kecamatan Setiabudi, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12940.
 
 Gedung Graha Arda
 
-Alamat pada poster:
-Jl. HR Rasuna Said Kav B6, Kuningan, Jakarta Selatan.
-
-Alamat lengkap Gedung Graha Arda belum dicantumkan pada poster.
+Alamat lengkap yang dikonfirmasi:
+Jalan HR. Rasuna Said Kavling B6, RT. 4/RW. 2, Kuningan, Setia Budi, Kecamatan Setiabudi, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12910.
 
 13.2 Wisma Tugu Bazaar UMKM
 
@@ -1422,11 +1401,7 @@ Kategori produk:
 
    13.3 Schedule Validation
 
-Terdapat perbedaan detail penulisan alamat Wisma Tugu antara poster jadwal dan proposal.
-
-Sistem harus memungkinkan admin mengelola alamat venue secara dinamis.
-
-Alamat final perlu diverifikasi sebelum publikasi.
+Alamat Wisma Tugu pada poster/proposal berbeda penulisannya; alamat final di atas telah dikonfirmasi dan menjadi data awal venue. Sistem tetap harus memungkinkan admin memperbarui data venue.
 
 ---
 
@@ -1443,7 +1418,7 @@ Sistem dapat dinyatakan memenuhi kebutuhan MVP apabila:
 7. Admin dapat mengelola data tenant.
 8. Pendaftaran dapat diproses.
 9. Sistem menghasilkan kode registrasi.
-10. Bukti pembayaran dapat diunggah.
+10. Admin berwenang dapat mencatat pembayaran dan mengunggah bukti yang diterima tenant melalui dashboard; pengguna publik tidak dapat mengunggah bukti.
 11. Admin berwenang dapat memverifikasi pembayaran.
 12. Super Admin dapat membuat Basic Admin.
 13. Super Admin dapat mengatur permission.
@@ -1564,7 +1539,7 @@ Prosedur pemulihan data harus didokumentasikan sebelum sistem digunakan secara o
 
 16.7 Runtime Version
 
-Versi Node.js yang digunakan untuk pengembangan, pengujian, dan build adalah 18.20.8. Versi ini ditetapkan berdasarkan keputusan owner. Alasan utamanya: perangkat pengembangan menjalankan macOS Catalina 10.15.7, yang menurut owner hanya didukung hingga Node.js 18.20.8.
+Versi Node.js yang digunakan untuk pengembangan, pengujian, dan build adalah 18.20.8. Versi ini ditetapkan berdasarkan keputusan owner. Alasan utamanya: perangkat pengembangan menjalankan macOS Catalina 10.15.8, yang menurut owner hanya didukung hingga Node.js 18.20.8.
 
 - Versi ini wajib dikunci di repository melalui file .nvmrc dan field engines pada package.json.
 - Node.js 18 sudah end-of-life, sehingga tidak lagi menerima patch keamanan dari upstream. Risiko ini harus dicatat (lihat 18.3) dan dievaluasi ulang secara berkala (lihat bagian 19 butir 27).
@@ -1613,7 +1588,7 @@ Fitur yang dapat dipertimbangkan:
 - QR-based check-in.
 - Payment gateway.
 - Automated notifications.
-- WhatsApp integration.
+- Integrasi WhatsApp API dan automasi (tautan WhatsApp berisi template pesan untuk alur MVP bukan integrasi API).
 - Advanced analytics.
 - Multi-event operational reporting.
 
@@ -1629,7 +1604,7 @@ Fitur fase lanjutan tidak menjadi kewajiban MVP.
 - Data event dapat berubah sewaktu-waktu.
 - Admin bertanggung jawab memperbarui informasi event.
 - Jumlah pendaftar awal kurang dari 500 per event.
-- Pembayaran awal dilakukan melalui transfer bank manual.
+- Pembayaran dilakukan secara manual melalui transfer atau cash; admin mengelola pencatatan dan verifikasi di dashboard.
 - Pengelolaan akun admin dilakukan oleh Super Admin.
 
   18.2 Dependencies
@@ -1649,48 +1624,48 @@ Informasi event berubah| Informasi publik tidak akurat| Event management dinamis
 Kesalahan permission| Kebocoran data| RLS dan pengujian authorization
 Bukti pembayaran tidak valid| Kesalahan verifikasi| Proses verifikasi manual
 File upload berbahaya| Risiko keamanan| Validasi dan pembatasan file
-Data personel tidak disetujui untuk publikasi| Risiko privasi| Persetujuan sebelum publikasi
+Data personel| Risiko privasi| Publikasikan hanya kontak yang disetujui; telepon Dewi, Robert, dan Chelsy telah disetujui (3.2)
 Kuota terlampaui| Masalah operasional| Validasi transaksi dan kuota
 Perubahan layanan gratis| Biaya tambahan| Pemantauan kuota dan batas layanan
 Eskalasi permission oleh Basic Admin| Akses data tidak sah| Aturan anti-eskalasi (7.3) dan pengujian security (15.4)
-Spam dan penyalahgunaan upload publik| Biaya storage dan gangguan operasional| Rate limit dan batas ukuran file (11.4)
+Spam pada inquiry publik| Gangguan operasional| Pilih rate limit dan mekanisme anti-spam (FR-PUB-008); upload bukti publik dinonaktifkan
 Race condition pada kuota| Pendaftaran melebihi kuota| Penguncian baris pada fungsi database (8.4)
 Node.js 18 sudah end-of-life| Tidak ada patch keamanan dari upstream| Pencatatan risiko, pemantauan, dan evaluasi upgrade (16.7)
 
 ---
 
-19. OPEN ISSUES AND PENDING CONFIRMATION
+19. DECISION LOG AND PENDING CONFIRMATION
 
-Hal-hal berikut belum dapat dipastikan dari dokumen yang tersedia dan harus dikonfirmasi sebelum implementasi terkait difinalisasi.
+Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item yang masih berstatus terbuka harus diselesaikan sebelum implementasi aturan bisnis yang terkait difinalisasi.
 
-1. Nama legal atau nama resmi perusahaan untuk kebutuhan administratif.
-2. Apakah Majestic Grande merupakan kepanjangan resmi MG’S atau hanya identitas brand.
-3. Nomor kontak Om Ferry.
-4. Persetujuan publikasi nomor telepon Dewi, Robert, dan Chelsy.
-5. Alamat lengkap Gedung Graha Arda.
-6. Konfirmasi alamat final Wisma Tugu.
-7. Apakah pendaftaran mencakup tenant, pengunjung, atau keduanya.
-8. Makna keputusan pendaftaran "both" pada kebutuhan awal: online/offline atau kategori pendaftar yang berbeda.
-9. Apakah semua event memiliki biaya pendaftaran.
-10. Rekening tujuan pembayaran dan ketentuan pembayaran.
-11. Kebijakan pembatalan dan pengembalian pembayaran.
-12. Detail field pendaftaran tenant.
-13. Apakah stand memiliki penomoran dan alokasi khusus.
-14. Identitas visual final untuk website utama dan tema masing-masing event.
-15. Status final untuk event, pendaftaran, pembayaran, dan tenant (usulan pada 8.6).
-16. Identitas pembanding untuk pencegahan pendaftaran ganda per event (FR-REG-006).
-17. Mekanisme pengecekan status pendaftaran oleh pendaftar (FR-REG-004).
-18. Mekanisme anti-spam untuk inquiry dan unggahan bukti pembayaran oleh pengguna anonim.
-19. Batas ukuran dan tipe file yang diizinkan (11.4 dan 8.5).
-20. Konfirmasi zona waktu WIB dan penyimpanan tanggal dalam UTC.
-21. Daftar kategori event dan bentuk penyimpanannya (tabel atau enum).
-22. Alamat event: diambil dari venue atau event memiliki alamat sendiri.
-23. Pemberi dan pemilik permission admin.manage dan permission.manage.
-24. Prosedur bootstrap Super Admin pertama.
-25. Riwayat pembayaran: tabel terpisah atau cukup memakai activity_logs.
-26. Konfigurasi field formulir per jenis pendaftaran, dan kolom kontak untuk pendaftar non-tenant.
-27. Evaluasi upgrade Node.js setelah 18.20.8, karena versi ini sudah end-of-life. Evaluasi ulang juga diperlukan jika perangkat pengembangan berubah (16.7).
-28. Lingkungan pengujian E2E lintas browser (Chromium, Edge, Firefox, Safari) yang tidak bergantung pada macOS Catalina, karena Chromium dan Safari versi terbaru tidak tersedia di sistem tersebut (16.7).
+1. **Dikonfirmasi** — Nama resmi perusahaan untuk kebutuhan administratif adalah MG’S Event Organizer.
+2. **Dikonfirmasi** — Majestic Grande merupakan kepanjangan resmi MG’S.
+3. **Dikonfirmasi** — Nomor kontak Om Ferry tidak tersedia; jangan mengarang atau memublikasikan nomor perkiraan.
+4. **Dikonfirmasi** — Dewi, Robert, dan Chelsy menyetujui publikasi nomor telepon yang tercantum pada bagian 3.2.
+5. **Dikonfirmasi** — Alamat Gedung Graha Arda tercantum pada bagian 13.1.
+6. **Dikonfirmasi** — Alamat final Wisma Tugu tercantum pada bagian 13.1; data alamat awal poster/proposal digantikan untuk publikasi.
+7. **Dikonfirmasi** — Pendaftaran sistem hanya mencakup tenant, bukan pengunjung.
+8. **Dikonfirmasi** — Tenant dapat mendaftar online melalui website atau offline melalui janji temu/WhatsApp admin.
+9. **Dikonfirmasi** — Semua event memiliki biaya pendaftaran.
+10. **Sebagian dikonfirmasi** — Semua event berbayar. Pembayaran manual (transfer atau cash) dicatat dan diverifikasi admin di dashboard; rekening tidak ditampilkan/dikunci pada website. Detail tarif, skema pembayaran, tenggat pembayaran, serta presisi nilai uang yang disimpan masih harus ditentukan.
+11. **Belum dikonfirmasi** — Kebijakan pembatalan pendaftaran, refund, dan penggantian tenant.
+12. **Sebagian dikonfirmasi** — Formulir membedakan perusahaan dan perorangan; field rinci untuk tiap tipe tenant masih harus ditentukan.
+13. **Sebagian dikonfirmasi** — Tenant memilih stand dari stok yang masih kosong. Kapan pilihan mengunci alokasi final dan bagaimana menangani penahanan/kedaluwarsa pilihan masih perlu ditetapkan.
+14. **Dikonfirmasi** — Identitas utama website menggunakan warna pastel yang lembut, sesuai logo pink/lavender/putih/gold dan makna brand megah namun santai/ramah. Tema kampanye tiap event tetap dapat berbeda.
+15. **Sebagian dikonfirmasi** — Nilai status pada bagian 8.6 disetujui. Keputusan membuka kembali pendaftaran melalui transisi closed ke published belum ditetapkan.
+16. **Dikonfirmasi** — Email menjadi identitas pencegahan pendaftaran ganda untuk event yang sama (FR-REG-006).
+17. **Dikonfirmasi** — Status pendaftaran dicek menggunakan kode registrasi dan email (FR-REG-004).
+18. **Sebagian dikonfirmasi** — Upload bukti pembayaran hanya dilakukan admin melalui dashboard; tenant mengirim bukti kepada admin di luar website. Mekanisme anti-spam inquiry publik masih harus dipilih.
+19. **Dikonfirmasi** — Bukti pembayaran berformat JPG/JPEG, PNG, atau PDF dengan ukuran maksimum 10 MB.
+20. **Sebagian dikonfirmasi** — Zona operasional dan tampilan adalah WIB (Asia/Jakarta, UTC+07:00). Representasi timestamp pada database (UTC atau WIB) masih harus ditentukan.
+21. **Dikonfirmasi** — Kategori event menggunakan enum tetap berdasarkan jenis kegiatan MG’S: bazaar, exhibition, promotion, community_event, corporate_event.
+22. **Belum dikonfirmasi** — Apakah event dapat menggunakan alamat khusus yang berbeda dari venue, atau selalu mewarisi alamat venue.
+23. **Belum dikonfirmasi** — Pemberi/pemilik permission admin.manage dan permission.manage. Usulan di bagian 7.3 belum dianggap keputusan final.
+24. **Belum dikonfirmasi** — Prosedur teknis bootstrap Super Admin pertama.
+25. **Dikonfirmasi** — Riwayat status pembayaran menggunakan tabel payment_status_history terpisah dari activity_logs.
+26. **Sebagian dikonfirmasi** — Pendaftar adalah tenant (perusahaan/perorangan) dengan email kontak; daftar field formulir dan kebutuhan konfigurasi per event masih harus ditentukan.
+27. **Belum dikonfirmasi** — Evaluasi upgrade Node.js setelah 18.20.8 karena versi 18 sudah end-of-life; evaluasi ulang juga jika perangkat pengembangan berubah (16.7).
+28. **Belum dikonfirmasi** — Lingkungan pengujian E2E lintas browser (Chromium, Edge, Firefox, Safari) yang tidak bergantung pada macOS Catalina (16.7).
 
 Keputusan yang belum dikonfirmasi tidak boleh diimplementasikan sebagai aturan bisnis permanen.
 
@@ -1737,8 +1712,9 @@ Version| Date| Description
 1.1.0| 21 December 2026| Company identity, business profile, event schedule, venue, portfolio, and business requirements updated based on MG’S EO attachments
 1.2.0| 24 December 2026| Revisi hasil review: penambahan entitas yang diperlukan, usulan definisi status, aturan anti-eskalasi permission, ID untuk NFR dan BR, koreksi konsistensi prioritas FR, dan open issues baru (butir 15 sampai 26)
 1.2.1| 24 December 2026| Penetapan versi Node.js 18.20.8 beserta risiko end-of-life (16.7, 18.2, 18.3, butir 27)
-1.2.2| 24 December 2026| Penetapan Node.js 18.20.8 dikonfirmasi owner dengan alasan macOS Catalina 10.15.7; pengunci versi dependency; pembatasan npm; dan butir 28 untuk pengujian E2E
+1.2.2| 24 December 2026| Penetapan Node.js 18.20.8 dikonfirmasi owner dengan alasan macOS Catalina 10.15.7 pada saat itu; pengunci versi dependency; pembatasan npm; dan butir 28 untuk pengujian E2E
 1.2.3| 24 December 2026| Hasil uji Playwright di macOS Catalina: chromium-headless-shell ditolak pada mac10.15; pembaruan butir 28
+1.2.4| 24 December 2026| Konfirmasi owner untuk identitas perusahaan, venue, pendaftaran tenant, alur pembayaran WhatsApp/manual, status, duplikasi email, upload bukti oleh admin, batas file, WIB, kategori enum, dan arah visual; decision log diperbarui
 
 Appendix C — Technical Baseline
 
