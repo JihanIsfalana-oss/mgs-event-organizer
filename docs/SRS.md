@@ -8,9 +8,9 @@ Informasi Dokumen| Keterangan
 Nama Sistem| MG’S Event Organizer — Company Profile & Event Management System
 Nama Perusahaan| MG’S Event Organizer
 Identitas Brand| Majestic Grande (sesuai logo terlampir)
-Versi Dokumen| 1.1.0
+Versi Dokumen| 1.2.3
 Status| Revised Draft
-Tanggal Pembaruan| 21 Desember 2026
+Tanggal Pembaruan| 24 Desember 2026
 Standar Acuan| IEEE 29148-inspired SRS structure
 Database| PostgreSQL
 Backend Platform| Supabase
@@ -111,6 +111,8 @@ Ketentuan penulisan:
 - "P0" merupakan prioritas wajib untuk MVP.
 - "P1" merupakan prioritas pengembangan berikutnya.
 - "P2" merupakan pengembangan lanjutan.
+
+Format ID requirement: FR-<MODUL>-<NOMOR>, NFR-<KATEGORI>-<NOMOR>, dan BR-<KATEGORI>-<NOMOR>. Kode "UC" disediakan untuk use case, tetapi belum digunakan dalam dokumen ini.
 
 ---
 
@@ -291,7 +293,7 @@ Sistem harus menyediakan halaman utama yang menampilkan:
 - Logo MG’S.
 - Hero section.
 - Ringkasan profil perusahaan.
-- Informasi layanan.
+- Ringkasan layanan (teks singkat; daftar lengkap pada FR-PUB-003).
 - Event unggulan.
 - Dokumentasi event.
 - Call to action.
@@ -383,6 +385,8 @@ FR-PUB-008 — Inquiry Form
 
 Pengunjung dapat mengirim pertanyaan atau inquiry melalui formulir website.
 
+Formulir harus dilindungi dari pengiriman otomatis melalui pembatasan laju (rate limit) dan mekanisme anti-spam. Jenis mekanisme belum ditetapkan (lihat bagian 19 butir 18).
+
 Data minimal:
 
 - Nama.
@@ -407,9 +411,9 @@ Data event meliputi:
 - Description.
 - Start date.
 - End date.
-- Venue.
-- Address.
-- Event category.
+- Venue (referensi ke tabel venues).
+- Address (diambil dari data venue, kecuali ditetapkan lain; lihat bagian 19 butir 22).
+- Event category (lihat bagian 19 butir 21).
 - Registration deadline.
 - Quota.
 - Event status.
@@ -455,7 +459,7 @@ FR-REG-001 — Registration Form
 
 Sistem menyediakan formulir pendaftaran sesuai jenis pendaftaran yang diaktifkan untuk suatu event.
 
-Jenis pendaftaran harus dapat dikonfigurasi sesuai kebutuhan event.
+Jenis pendaftaran harus dapat dikonfigurasi sesuai kebutuhan event. Konfigurasi jenis pendaftaran dan field formulir disimpan di database, bukan di frontend (usulan; lihat 8.2 dan bagian 19 butir 26).
 
 Prioritas: P0.
 
@@ -473,7 +477,7 @@ Prioritas: P0.
 
 FR-REG-004 — Registration Status
 
-Pengguna dapat memeriksa status pendaftaran menggunakan mekanisme identifikasi yang ditentukan sistem.
+Pengguna dapat memeriksa status pendaftaran menggunakan kode registrasi dan email yang didaftarkan (usulan). Hanya pendaftar yang sah yang dapat melihat status tersebut (lihat bagian 19 butir 17).
 
 Prioritas: P1.
 
@@ -490,7 +494,7 @@ Prioritas: P0.
 
 FR-REG-006 — Duplicate Prevention
 
-Sistem harus menyediakan mekanisme pencegahan pendaftaran ganda sesuai identitas dan aturan masing-masing event.
+Sistem harus menyediakan mekanisme pencegahan pendaftaran ganda sesuai identitas dan aturan masing-masing event. Identitas pembanding per event belum ditetapkan (lihat bagian 19 butir 16).
 
 Prioritas: P0.
 
@@ -506,7 +510,7 @@ Prioritas: P0.
 
 FR-PAY-002 — Payment Proof Upload
 
-Pengguna dapat mengunggah bukti pembayaran.
+Pengguna dapat mengunggah bukti pembayaran. Unggahan dari pengguna anonim harus dibatasi berdasarkan ukuran, tipe file, dan frekuensi (lihat 11.4 dan bagian 19 butir 19).
 
 Prioritas: P0.
 
@@ -524,7 +528,7 @@ Prioritas: P0.
 
 FR-PAY-005 — Payment History
 
-Sistem menyimpan riwayat status pembayaran.
+Sistem menyimpan riwayat status pembayaran pada entitas payment_status_history (usulan; lihat bagian 19 butir 25).
 
 Prioritas: P0.
 
@@ -635,6 +639,18 @@ Super Admin dapat memberikan atau mencabut permission setiap Basic Admin.
 
 Prioritas: P0.
 
+FR-ADM-005 — Bootstrap Super Admin
+
+Sistem harus memiliki prosedur bootstrap yang didokumentasikan untuk membuat Super Admin pertama. Prosedur ini tidak boleh berupa pendaftaran publik dan tidak boleh menyimpan kredensial di repository.
+
+Prioritas: P0.
+
+FR-ADM-006 — Permission Scope
+
+Basic Admin hanya dapat memberikan permission yang dimilikinya sendiri. Aturan ini berlaku juga saat membuat akun Basic Admin baru (lihat 7.3).
+
+Prioritas: P0.
+
 ---
 
 5.8 Content Management
@@ -671,7 +687,7 @@ Informasi dapat meliputi:
 - Jumlah pendaftaran.
 - Status pembayaran.
 - Jumlah tenant.
-- Inquiry masuk.
+- Inquiry masuk (mengikuti prioritas FR-PUB-008).
 
 Prioritas: P0.
 
@@ -823,6 +839,9 @@ Permission| Deskripsi
 6. Permission harus diperiksa pada sisi database menggunakan RLS.
 7. Menyembunyikan tombol pada frontend bukan mekanisme keamanan yang memadai.
 8. Setiap perubahan permission harus dicatat.
+9. Permission admin.manage dan permission.manage hanya dimiliki dan diberikan oleh Super Admin. Ini usulan yang konsisten dengan FR-ADM-003; lihat bagian 19 butir 23.
+10. Basic Admin hanya dapat memberikan permission yang dimilikinya sendiri. Pembatasan ini wajib ditegakkan di database.
+11. Akun Basic Admin yang dinonaktifkan kehilangan akses segera, termasuk sesi yang sedang aktif.
 
 7.4 Example Permission Assignment
 
@@ -857,7 +876,7 @@ Atribut:
 - id
 - full_name
 - email
-- role
+- role (nilai: super_admin atau basic_admin; dibatasi constraint database)
 - is_active
 - created_at
 - updated_at
@@ -901,7 +920,8 @@ Atribut:
 - end_date
 - registration_deadline
 - venue_id
-- event_status
+- category_id (usulan; lihat bagian 19 butir 21)
+- event_status (lihat 8.6)
 - quota
 - cover_image
 - created_at
@@ -936,12 +956,15 @@ Atribut:
 - business_category
 - business_description
 - address
+- tenant_status (lihat 8.6)
 - created_at
 - updated_at
 
 7. event_registrations
 
 Menyimpan pendaftaran tenant atau peserta sesuai jenis pendaftaran event.
+
+Catatan: kolom kontak pendaftar non-tenant belum tersedia sebagai kolom khusus. Usulannya menambahkan contact_name, contact_email, dan contact_phone agar dapat diuji dan diindeks (lihat bagian 19 butir 26).
 
 Atribut:
 
@@ -965,7 +988,7 @@ Atribut:
 - registration_id
 - amount
 - payment_method
-- payment_status
+- payment_status (lihat 8.6)
 - payment_proof_path
 - verified_by
 - verified_at
@@ -1030,6 +1053,63 @@ Atribut:
 - details
 - created_at
 
+13. event_categories (usulan)
+
+Menyimpan kategori event. Nilai awal belum ditetapkan (lihat bagian 19 butir 21).
+
+Atribut:
+
+- id
+- category_name
+- slug
+- is_active
+- created_at
+- updated_at
+
+14. registration_types (usulan)
+
+Menyimpan jenis pendaftaran per event sebagai konfigurasi yang dapat diubah admin (FR-REG-001).
+
+Atribut:
+
+- id
+- event_id
+- type_key
+- label
+- fee_amount
+- is_active
+- created_at
+- updated_at
+
+15. registration_form_fields (usulan)
+
+Menyimpan field formulir untuk setiap jenis pendaftaran.
+
+Atribut:
+
+- id
+- registration_type_id
+- field_key
+- label
+- field_type
+- is_required
+- options
+- sort_order
+
+16. payment_status_history (usulan)
+
+Menyimpan riwayat perubahan status pembayaran (FR-PAY-005).
+
+Atribut:
+
+- id
+- payment_id
+- from_status
+- to_status
+- changed_by
+- reason
+- created_at
+
   8.3 Database Relationship
 
 Relasi utama:
@@ -1038,6 +1118,10 @@ Relasi utama:
 - Satu tenant dapat mengikuti banyak event.
 - Satu registration dapat memiliki satu atau lebih catatan pembayaran sesuai kebijakan pembayaran.
 - Satu venue dapat digunakan oleh banyak event.
+- Satu kategori event dapat dimiliki banyak event.
+- Satu event dapat memiliki banyak jenis pendaftaran.
+- Satu jenis pendaftaran memiliki banyak field formulir.
+- Satu pembayaran memiliki banyak entri riwayat status.
 - Satu admin dapat memiliki banyak permission.
 - Satu permission dapat diberikan kepada banyak admin.
 - Satu admin dapat menghasilkan banyak activity log.
@@ -1053,6 +1137,10 @@ Relasi utama:
 7. Gunakan transaksi untuk operasi yang memengaruhi kuota dan status pendaftaran.
 8. Gunakan kebijakan yang konsisten untuk mencegah pendaftaran ganda.
 9. Hindari penghapusan permanen pada data transaksi penting apabila masih diperlukan untuk audit.
+10. Penghitungan kuota dilakukan di database melalui fungsi PostgreSQL dengan penguncian baris pada event. Frontend tidak boleh menghitung kuota secara terpisah.
+11. Transisi status hanya diizinkan sesuai 8.6 dan ditegakkan di database.
+12. Tabel activity_logs hanya dapat ditulis melalui trigger atau fungsi database, bukan langsung dari client, dan tidak dapat diubah atau dihapus oleh Basic Admin.
+13. Tabel payment_status_history diisi otomatis saat status pembayaran berubah.
 
 8.5 Storage Specification
 
@@ -1067,6 +1155,32 @@ Supabase Storage digunakan untuk:
 Bukti pembayaran harus disimpan pada bucket privat.
 
 Akses file harus diberikan melalui kebijakan akses yang sesuai.
+
+Batas ukuran dan tipe file belum ditetapkan secara angka (lihat bagian 19 butir 19). Usulan awal untuk bukti pembayaran: JPG, PNG, atau PDF.
+
+---
+
+8.6 Status Definitions (Usulan, Belum Dikonfirmasi)
+
+Nilai status berikut merupakan usulan awal berdasarkan FR-EVT, FR-REG, FR-PAY, FR-TEN, dan alur pada bagian 6. Nilai ini harus dikonfirmasi sebelum migrasi database dibuat (lihat bagian 19 butir 15).
+
+event_status: draft, published, closed, cancelled.
+
+- Transisi yang diusulkan: draft ke published, published ke closed, published ke cancelled, closed ke cancelled.
+- Transisi closed ke published (membuka kembali pendaftaran) belum ditetapkan.
+
+registration_status: submitted, awaiting_payment, confirmed, rejected, cancelled.
+
+- Pendaftaran tanpa biaya langsung menjadi confirmed setelah validasi.
+- Pendaftaran berbayar masuk ke awaiting_payment, lalu menjadi confirmed setelah pembayaran diverifikasi.
+
+payment_status: pending, submitted, verified, rejected.
+
+- Transisi: pending ke submitted (bukti diunggah), submitted ke verified, submitted ke rejected (alasan wajib), rejected ke submitted (unggah ulang).
+
+tenant_status: submitted, approved, rejected, inactive.
+
+Aturan implementasi: nilai status dibatasi oleh constraint database. Transisi di luar daftar di atas ditolak oleh database, tidak hanya oleh frontend. Setiap perubahan status tercatat sesuai FR-AUD-001.
 
 ---
 
@@ -1122,48 +1236,48 @@ Sistem harus mendukung browser modern:
 
 10.1 Performance
 
-- Website harus memiliki waktu pemuatan yang wajar.
-- Gambar harus dioptimalkan.
-- Query database harus efisien.
-- Daftar data harus mendukung pagination apabila jumlah data meningkat.
-- Komponen frontend harus menghindari rendering yang tidak diperlukan.
+- NFR-PERF-01 — Website harus memiliki waktu pemuatan yang wajar.
+- NFR-PERF-02 — Gambar harus dioptimalkan.
+- NFR-PERF-03 — Query database harus efisien.
+- NFR-PERF-04 — Daftar data harus mendukung pagination apabila jumlah data meningkat.
+- NFR-PERF-05 — Komponen frontend harus menghindari rendering yang tidak diperlukan.
 
   10.2 Scalability
 
-Sistem pada tahap awal dirancang untuk volume kecil, dengan target kurang dari 500 pendaftar per event.
+NFR-SCAL-01 — Sistem pada tahap awal dirancang untuk volume kecil, dengan target kurang dari 500 pendaftar per event.
 
-Arsitektur harus tetap memungkinkan peningkatan kapasitas apabila kebutuhan bisnis bertambah.
+NFR-SCAL-02 — Arsitektur harus tetap memungkinkan peningkatan kapasitas apabila kebutuhan bisnis bertambah.
 
 10.3 Reliability
 
-- Sistem harus menangani kegagalan koneksi dengan baik.
-- Operasi penting harus memiliki penanganan error.
-- Perubahan data transaksi harus konsisten.
-- Migration database harus dapat direproduksi.
+- NFR-REL-01 — Sistem harus menangani kegagalan koneksi dengan baik.
+- NFR-REL-02 — Operasi penting harus memiliki penanganan error.
+- NFR-REL-03 — Perubahan data transaksi harus konsisten.
+- NFR-REL-04 — Migration database harus dapat direproduksi.
 
   10.4 Maintainability
 
-- Gunakan TypeScript.
-- Gunakan struktur kode modular.
-- Pisahkan komponen UI dari logika bisnis.
-- Gunakan Git untuk version control.
-- Dokumentasikan konfigurasi dan proses deployment.
+- NFR-MNT-01 — Gunakan TypeScript.
+- NFR-MNT-02 — Gunakan struktur kode modular.
+- NFR-MNT-03 — Pisahkan komponen UI dari logika bisnis.
+- NFR-MNT-04 — Gunakan Git untuk version control.
+- NFR-MNT-05 — Dokumentasikan konfigurasi dan proses deployment.
 
   10.5 Usability
 
-Pengguna harus dapat menemukan informasi event, lokasi, tanggal, dan informasi pendaftaran dengan mudah.
+NFR-USB-01 — Pengguna harus dapat menemukan informasi event, lokasi, tanggal, dan informasi pendaftaran dengan mudah.
 
-Dashboard admin harus menampilkan fungsi berdasarkan permission masing-masing.
+NFR-USB-02 — Dashboard admin harus menampilkan fungsi berdasarkan permission masing-masing.
 
 10.6 Availability
 
-Ketersediaan sistem bergantung pada layanan hosting, Supabase, jaringan, dan konfigurasi deployment.
+NFR-AVL-01 — Ketersediaan sistem bergantung pada layanan hosting, Supabase, jaringan, dan konfigurasi deployment.
 
-Target uptime harus ditentukan setelah pemilihan paket layanan dan kebutuhan operasional disepakati.
+NFR-AVL-02 — Target uptime harus ditentukan setelah pemilihan paket layanan dan kebutuhan operasional disepakati.
 
 10.7 Compatibility
 
-Sistem harus dapat diakses melalui perangkat desktop, tablet, dan smartphone.
+NFR-CMP-01 — Sistem harus dapat diakses melalui perangkat desktop, tablet, dan smartphone.
 
 ---
 
@@ -1171,43 +1285,43 @@ Sistem harus dapat diakses melalui perangkat desktop, tablet, dan smartphone.
 
 11.1 Authentication
 
-- Autentikasi admin menggunakan Supabase Auth.
-- Password tidak disimpan secara plaintext.
-- Akun nonaktif tidak dapat mengakses dashboard.
-- Sesi harus dikelola sesuai mekanisme Supabase.
+- NFR-SEC-AUT-01 — Autentikasi admin menggunakan Supabase Auth.
+- NFR-SEC-AUT-02 — Password tidak disimpan secara plaintext.
+- NFR-SEC-AUT-03 — Akun nonaktif tidak dapat mengakses dashboard.
+- NFR-SEC-AUT-04 — Sesi harus dikelola sesuai mekanisme Supabase.
 
   11.2 Authorization
 
-- Implementasikan RBAC.
-- Terapkan permission individual untuk Basic Admin.
-- Gunakan PostgreSQL RLS.
-- Jangan mempercayai pemeriksaan permission pada frontend saja.
+- NFR-SEC-AZ-01 — Implementasikan RBAC.
+- NFR-SEC-AZ-02 — Terapkan permission individual untuk Basic Admin.
+- NFR-SEC-AZ-03 — Gunakan PostgreSQL RLS.
+- NFR-SEC-AZ-04 — Jangan mempercayai pemeriksaan permission pada frontend saja.
 
   11.3 Data Protection
 
-- Lindungi data pribadi tenant dan pendaftar.
-- Batasi akses bukti pembayaran.
-- Jangan mengekspos service role key.
-- Jangan menyimpan secret dalam repository.
-- Gunakan HTTPS pada deployment.
+- NFR-SEC-DAT-01 — Lindungi data pribadi tenant dan pendaftar.
+- NFR-SEC-DAT-02 — Batasi akses bukti pembayaran.
+- NFR-SEC-DAT-03 — Jangan mengekspos service role key.
+- NFR-SEC-DAT-04 — Jangan menyimpan secret dalam repository.
+- NFR-SEC-DAT-05 — Gunakan HTTPS pada deployment.
 
   11.4 File Upload Security
 
-- Batasi tipe file.
-- Batasi ukuran file.
-- Validasi file yang diunggah.
-- Gunakan bucket privat untuk dokumen sensitif.
-- Hindari penggunaan nama file asli sebagai satu-satunya identitas file.
+- NFR-SEC-UPL-01 — Batasi tipe file.
+- NFR-SEC-UPL-02 — Batasi ukuran file.
+- NFR-SEC-UPL-03 — Validasi file yang diunggah.
+- NFR-SEC-UPL-04 — Gunakan bucket privat untuk dokumen sensitif.
+- NFR-SEC-UPL-05 — Hindari penggunaan nama file asli sebagai satu-satunya identitas file.
 
   11.5 Auditability
 
-Perubahan data penting harus memiliki riwayat aktivitas.
+NFR-SEC-AUD-01 — Perubahan data penting harus memiliki riwayat aktivitas.
 
 11.6 Privacy and Publication Consent
 
-Nomor telepon personel hanya boleh ditampilkan setelah mendapatkan persetujuan pihak terkait.
+NFR-SEC-PRI-01 — Nomor telepon personel hanya boleh ditampilkan setelah mendapatkan persetujuan pihak terkait.
 
-Data pribadi tenant dan pendaftar tidak boleh ditampilkan kepada publik tanpa dasar dan persetujuan yang sesuai.
+NFR-SEC-PRI-02 — Data pribadi tenant dan pendaftar tidak boleh ditampilkan kepada publik tanpa dasar dan persetujuan yang sesuai.
 
 ---
 
@@ -1215,41 +1329,43 @@ Data pribadi tenant dan pendaftar tidak boleh ditampilkan kepada publik tanpa da
 
 12.1 General Business Rules
 
-- Sistem hanya memiliki dua role aplikasi: Super Admin dan Basic Admin.
-- Basic Admin dapat memiliki permission yang berbeda.
-- Super Admin bertanggung jawab atas pemeliharaan teknis.
-- Owner dan Co-owner merupakan jabatan organisasi, bukan role aplikasi otomatis.
-- Setiap event memiliki informasi tanggal dan lokasi.
-- Event yang telah ditutup tidak menerima pendaftaran baru.
-- Status pembayaran harus dapat ditelusuri.
-- Perubahan status penting harus dicatat.
+- BR-GEN-01 — Sistem hanya memiliki dua role aplikasi: Super Admin dan Basic Admin.
+- BR-GEN-02 — Basic Admin dapat memiliki permission yang berbeda.
+- BR-GEN-03 — Super Admin bertanggung jawab atas pemeliharaan teknis.
+- BR-GEN-04 — Owner dan Co-owner merupakan jabatan organisasi, bukan role aplikasi otomatis.
+- BR-GEN-05 — Setiap event memiliki informasi tanggal dan lokasi.
+- BR-GEN-06 — Event yang telah ditutup tidak menerima pendaftaran baru.
+- BR-GEN-07 — Status pembayaran harus dapat ditelusuri.
+- BR-GEN-08 — Perubahan status penting harus dicatat.
+- BR-GEN-09 — Seluruh tanggal dan batas waktu disimpan dalam UTC dan ditampilkan dalam WIB (Asia/Jakarta). Usulan; lihat bagian 19 butir 20.
 
   12.2 Registration Rules
 
-- Setiap pendaftaran harus memiliki kode unik.
-- Pendaftaran harus memenuhi validasi.
-- Pendaftaran ganda harus dicegah sesuai aturan event.
-- Pendaftaran harus terkait dengan event yang valid.
-- Kuota tidak boleh terlampaui.
-- Penanganan kuota harus aman terhadap pendaftaran bersamaan.
+- BR-REG-01 — Setiap pendaftaran harus memiliki kode unik.
+- BR-REG-02 — Pendaftaran harus memenuhi validasi.
+- BR-REG-03 — Pendaftaran ganda harus dicegah sesuai aturan event.
+- BR-REG-04 — Pendaftaran harus terkait dengan event yang valid.
+- BR-REG-05 — Kuota tidak boleh terlampaui.
+- BR-REG-06 — Penanganan kuota harus aman terhadap pendaftaran bersamaan.
 
   12.3 Payment Rules
 
-- Metode pembayaran awal menggunakan transfer bank manual.
-- Bukti pembayaran harus diunggah.
-- Pembayaran harus diverifikasi oleh admin berwenang.
-- Pembayaran yang ditolak harus memiliki alasan.
-- Status pembayaran harus tercatat.
+- BR-PAY-01 — Metode pembayaran awal menggunakan transfer bank manual.
+- BR-PAY-02 — Bukti pembayaran harus diunggah.
+- BR-PAY-03 — Pembayaran harus diverifikasi oleh admin berwenang.
+- BR-PAY-04 — Pembayaran yang ditolak harus memiliki alasan.
+- BR-PAY-05 — Status pembayaran harus tercatat.
+- BR-PAY-06 — Nilai uang disimpan dalam rupiah tanpa desimal. Usulan; perlu dikonfirmasi bersama rekening tujuan (lihat bagian 19 butir 10).
 
   12.4 Budget Constraints
 
-Target anggaran awal pengembangan adalah Rp0.
+BR-BUD-01 — Target anggaran awal pengembangan adalah Rp0.
 
-Penggunaan layanan gratis harus diprioritaskan selama memenuhi kebutuhan.
+BR-BUD-02 — Penggunaan layanan gratis harus diprioritaskan selama memenuhi kebutuhan.
 
-Namun, biaya domain, penggunaan storage, kapasitas database, bandwidth, dan kebutuhan produksi dapat berubah mengikuti kebijakan penyedia layanan.
+BR-BUD-03 — Namun, biaya domain, penggunaan storage, kapasitas database, bandwidth, dan kebutuhan produksi dapat berubah mengikuti kebijakan penyedia layanan.
 
-Target Rp0 bukan jaminan bahwa seluruh biaya produksi akan selalu gratis.
+BR-BUD-04 — Target Rp0 bukan jaminan bahwa seluruh biaya produksi akan selalu gratis.
 
 ---
 
@@ -1337,6 +1453,9 @@ Sistem dapat dinyatakan memenuhi kebutuhan MVP apabila:
 17. Website dapat diakses melalui smartphone.
 18. Aplikasi berhasil dibangun melalui production build.
 19. Deployment dapat dilakukan secara konsisten.
+20. Kuota tidak terlampaui pada pendaftaran bersamaan.
+21. Transisi status yang tidak diizinkan ditolak oleh database.
+22. Super Admin pertama dapat dibuat melalui prosedur bootstrap yang didokumentasikan.
 
 ---
 
@@ -1362,6 +1481,8 @@ Pengujian terhadap:
 - RLS policies.
 - Registration workflow.
 - Payment workflow.
+- Fungsi kuota pada database dengan pendaftaran paralel.
+- Transisi status yang tidak diizinkan.
 
   15.3 System Testing
 
@@ -1373,6 +1494,7 @@ Pengujian:
 
 - Unauthorized access.
 - Permission escalation.
+- Eskalasi permission Basic Admin melalui pemberian permission.
 - RLS policy enforcement.
 - File upload restrictions.
 - Secret exposure.
@@ -1385,6 +1507,8 @@ Pengujian pada:
 - Smartphone.
 - Tablet.
 - Desktop.
+
+Pengujian browser mengikuti daftar pada 9.4 (Google Chrome, Microsoft Edge, Mozilla Firefox, Safari) dan dijalankan pada tahap QA.
 
 ---
 
@@ -1422,17 +1546,33 @@ Konfigurasi environment harus dipisahkan antara:
 
 Secret tidak boleh disimpan dalam repository.
 
+Frontend hanya boleh menerima VITE*SUPABASE_URL dan VITE_SUPABASE_ANON_KEY. Variabel dengan prefix VITE* ikut masuk ke bundle browser, sehingga tidak boleh berisi service role key atau secret lain.
+
 16.5 Database Migration
 
 Setiap perubahan skema harus menggunakan migration yang disimpan dalam repository.
 
 Perubahan database harus dapat direproduksi pada environment lain.
 
+File seed.sql hanya berisi data awal. Perubahan skema tidak boleh dilakukan melalui seed.
+
 16.6 Backup and Recovery
 
 Strategi backup harus disesuaikan dengan paket Supabase dan kebutuhan operasional.
 
 Prosedur pemulihan data harus didokumentasikan sebelum sistem digunakan secara operasional.
+
+16.7 Runtime Version
+
+Versi Node.js yang digunakan untuk pengembangan, pengujian, dan build adalah 18.20.8. Versi ini ditetapkan berdasarkan keputusan owner. Alasan utamanya: perangkat pengembangan menjalankan macOS Catalina 10.15.7, yang menurut owner hanya didukung hingga Node.js 18.20.8.
+
+- Versi ini wajib dikunci di repository melalui file .nvmrc dan field engines pada package.json.
+- Node.js 18 sudah end-of-life, sehingga tidak lagi menerima patch keamanan dari upstream. Risiko ini harus dicatat (lihat 18.3) dan dievaluasi ulang secara berkala (lihat bagian 19 butir 27).
+- Setiap dependency utama (termasuk Vite, Supabase client, dan Playwright) harus diverifikasi kompatibel dengan Node.js 18.20.8 sebelum dipasang. Dependency yang hanya mendukung versi Node.js lebih baru tidak boleh dipasang.
+- Build produksi di Cloudflare Pages menggunakan versi Node.js yang sama, dikonfigurasi melalui environment variable NODE_VERSION.
+- Versi dependency yang dikunci berdasarkan pemeriksaan registry npm pada 24 Desember 2026 (Node.js 18 sebagai batas): npm 10.9.11, vite 6.4.6, @supabase/supabase-js 2.78.0, playwright 1.61.1, dan create-vite 6.5.0. Versi ini harus dibuktikan dengan npm install dan npm run build di Node.js 18.20.8 sebelum digunakan.
+- npm 11 ke atas tidak kompatibel dengan Node.js 18. Upgrade npm global ke versi terbaru tidak boleh dilakukan di perangkat pengembangan.
+- Pengujian browser di perangkat pengembangan macOS Catalina tidak dapat dilakukan untuk Chromium. Hasil uji pada 24 Desember 2026: Playwright 1.61.1 berhasil mengunduh Chrome for Testing 149, tetapi menolak menjalankan chromium-headless-shell dengan pesan "does not support chromium-headless-shell on mac10.15". Safari di macOS Catalina juga tidak dapat diperbarui melewati Safari 13, sehingga tidak merepresentasikan Safari versi terbaru. Pengujian E2E dijalankan pada lingkungan lain, misalnya CI (lihat bagian 19 butir 28).
 
 ---
 
@@ -1497,7 +1637,7 @@ Fitur fase lanjutan tidak menjadi kewajiban MVP.
 - Supabase.
 - Cloudflare Pages.
 - GitHub.
-- Node.js.
+- Node.js 18.20.8 (lihat 16.7).
 - npm.
 - Browser modern.
 - Koneksi internet.
@@ -1512,6 +1652,10 @@ File upload berbahaya| Risiko keamanan| Validasi dan pembatasan file
 Data personel tidak disetujui untuk publikasi| Risiko privasi| Persetujuan sebelum publikasi
 Kuota terlampaui| Masalah operasional| Validasi transaksi dan kuota
 Perubahan layanan gratis| Biaya tambahan| Pemantauan kuota dan batas layanan
+Eskalasi permission oleh Basic Admin| Akses data tidak sah| Aturan anti-eskalasi (7.3) dan pengujian security (15.4)
+Spam dan penyalahgunaan upload publik| Biaya storage dan gangguan operasional| Rate limit dan batas ukuran file (11.4)
+Race condition pada kuota| Pendaftaran melebihi kuota| Penguncian baris pada fungsi database (8.4)
+Node.js 18 sudah end-of-life| Tidak ada patch keamanan dari upstream| Pencatatan risiko, pemantauan, dan evaluasi upgrade (16.7)
 
 ---
 
@@ -1533,6 +1677,20 @@ Hal-hal berikut belum dapat dipastikan dari dokumen yang tersedia dan harus diko
 12. Detail field pendaftaran tenant.
 13. Apakah stand memiliki penomoran dan alokasi khusus.
 14. Identitas visual final untuk website utama dan tema masing-masing event.
+15. Status final untuk event, pendaftaran, pembayaran, dan tenant (usulan pada 8.6).
+16. Identitas pembanding untuk pencegahan pendaftaran ganda per event (FR-REG-006).
+17. Mekanisme pengecekan status pendaftaran oleh pendaftar (FR-REG-004).
+18. Mekanisme anti-spam untuk inquiry dan unggahan bukti pembayaran oleh pengguna anonim.
+19. Batas ukuran dan tipe file yang diizinkan (11.4 dan 8.5).
+20. Konfirmasi zona waktu WIB dan penyimpanan tanggal dalam UTC.
+21. Daftar kategori event dan bentuk penyimpanannya (tabel atau enum).
+22. Alamat event: diambil dari venue atau event memiliki alamat sendiri.
+23. Pemberi dan pemilik permission admin.manage dan permission.manage.
+24. Prosedur bootstrap Super Admin pertama.
+25. Riwayat pembayaran: tabel terpisah atau cukup memakai activity_logs.
+26. Konfigurasi field formulir per jenis pendaftaran, dan kolom kontak untuk pendaftar non-tenant.
+27. Evaluasi upgrade Node.js setelah 18.20.8, karena versi ini sudah end-of-life. Evaluasi ulang juga diperlukan jika perangkat pengembangan berubah (16.7).
+28. Lingkungan pengujian E2E lintas browser (Chromium, Edge, Firefox, Safari) yang tidak bergantung pada macOS Catalina, karena Chromium dan Safari versi terbaru tidak tersedia di sistem tersebut (16.7).
 
 Keputusan yang belum dikonfirmasi tidak boleh diimplementasikan sebagai aturan bisnis permanen.
 
@@ -1555,6 +1713,9 @@ BaaS| Backend-as-a-Service
 SRS| Software Requirements Specification
 ERD| Entity Relationship Diagram
 MVP| Minimum Viable Product
+WIB| Waktu Indonesia Barat (zona waktu Asia/Jakarta)
+RPC| Fungsi PostgreSQL yang dapat dipanggil dari client Supabase
+Bootstrap| Proses awal untuk membuat akun Super Admin pertama
 
 ---
 
@@ -1574,6 +1735,10 @@ Appendix B — Version History
 Version| Date| Description
 1.0.0| 21 December 2026| Initial SRS baseline
 1.1.0| 21 December 2026| Company identity, business profile, event schedule, venue, portfolio, and business requirements updated based on MG’S EO attachments
+1.2.0| 24 December 2026| Revisi hasil review: penambahan entitas yang diperlukan, usulan definisi status, aturan anti-eskalasi permission, ID untuk NFR dan BR, koreksi konsistensi prioritas FR, dan open issues baru (butir 15 sampai 26)
+1.2.1| 24 December 2026| Penetapan versi Node.js 18.20.8 beserta risiko end-of-life (16.7, 18.2, 18.3, butir 27)
+1.2.2| 24 December 2026| Penetapan Node.js 18.20.8 dikonfirmasi owner dengan alasan macOS Catalina 10.15.7; pengunci versi dependency; pembatasan npm; dan butir 28 untuk pengujian E2E
+1.2.3| 24 December 2026| Hasil uji Playwright di macOS Catalina: chromium-headless-shell ditolak pada mac10.15; pembaruan butir 28
 
 Appendix C — Technical Baseline
 
@@ -1582,6 +1747,7 @@ Keputusan teknologi tetap mengikuti SRS v1.0:
 - React.
 - Vite.
 - TypeScript.
+- Node.js 18.20.8 (lihat 16.7).
 - Tailwind CSS.
 - Supabase.
 - PostgreSQL.
