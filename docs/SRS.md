@@ -8,9 +8,9 @@ Informasi Dokumen| Keterangan
 Nama Sistem| MG’S Event Organizer — Company Profile & Event Management System
 Nama Perusahaan| MG’S Event Organizer
 Identitas Brand| Majestic Grande (sesuai logo terlampir)
-Versi Dokumen| 1.2.8
+Versi Dokumen| 1.2.9
 Status| Revised Draft
-Tanggal Pembaruan| 24 Desember 2026
+Tanggal Pembaruan| 25 Desember 2026
 Standar Acuan| IEEE 29148-inspired SRS structure
 Database| PostgreSQL
 Backend Platform| Supabase
@@ -427,7 +427,7 @@ Data event meliputi:
 - End date.
 - Loading date and time (used for the seven-day unpaid-registration cancellation rule).
 - Venue (referensi ke tabel venues).
-- Address (secara default diambil dari data venue; aturan override alamat per event masih harus ditetapkan, lihat bagian 19 butir 22).
+- Address (default dari data venue; event dapat memiliki alamat khusus, lihat bagian 19 butir 22).
 - Event category (enum tetap: bazaar, exhibition, promotion, community_event, atau corporate_event).
 - Registration deadline.
 - Tenant-specific registration fee negotiated with admin over WhatsApp and recorded on that registration (no fixed event/stand price).
@@ -476,7 +476,7 @@ FR-REG-001 — Registration Form
 
 Pendaftaran pada sistem hanya untuk tenant. Formulir harus membedakan tenant perusahaan dan tenant perorangan. Calon tenant dapat memulai pendaftaran melalui website atau menghubungi admin melalui WhatsApp maupun janji temu offline.
 
-Field rinci formulir masih harus dikonfirmasi (lihat bagian 19 butir 12 dan 26). Setelah pendaftaran online, sistem menyediakan tindakan untuk membuka WhatsApp admin dengan template pesan berisi profil tenant dan pilihan tenant/event. Nomor WhatsApp admin harus dikonfigurasi, bukan dikarang atau dikunci dalam kode.
+Formulir web mengumpulkan data kontak tenant (nomor kontak dan email) serta data usaha. Formulir web tidak menyediakan unggahan file oleh tenant; bukti produk dikirim tenant melalui WhatsApp admin saat verifikasi (bagian 19 butir 26). Field rinci untuk tiap tipe tenant masih harus dikonfirmasi (bagian 19 butir 12). Setelah pendaftaran online, sistem menyediakan tindakan untuk membuka WhatsApp admin dengan template pesan berisi profil tenant dan pilihan tenant/event. Nomor WhatsApp admin harus dikonfigurasi, bukan dikarang atau dikunci dalam kode.
 
 Prioritas: P0.
 
@@ -591,7 +591,7 @@ Prioritas: P0.
 
 FR-TEN-004 — Stand Allocation
 
-Untuk event dengan stand, tenant memilih stand yang masih tersedia sesuai stok. Sistem harus menampilkan ketersediaan terkini dan mencegah satu stand dialokasikan kepada lebih dari satu tenant. Detail kapan pilihan dikunci sebagai alokasi final masih perlu ditetapkan (lihat bagian 19 butir 13).
+Untuk event dengan stand, tenant memilih stand yang masih tersedia sesuai stok. Sistem harus menampilkan ketersediaan terkini dan mencegah satu stand dialokasikan kepada lebih dari satu tenant. Pilihan dikunci sebagai alokasi saat pembayaran DP atau pelunasan terverifikasi admin. Stand pilihan dari pendaftaran yang belum terverifikasi ditahan dengan status menunggu verifikasi (lihat bagian 19 butir 13).
 
 Prioritas: P1.
 
@@ -636,6 +636,8 @@ Super Admin memiliki kewenangan teknis untuk:
 - Mengelola konfigurasi sistem.
 - Mengakses audit log.
 - Memelihara sistem.
+- Mengelola konten web, termasuk jadwal bazaar dan informasi publik.
+- Memiliki akses penuh (ALL ACCESS) ke seluruh fitur dan data sistem.
 
 Prioritas: P0.
 
@@ -807,6 +809,8 @@ Hak akses:
 - Mengakses audit log.
 - Mengelola konfigurasi integrasi.
 - Melakukan pemeliharaan sistem.
+- Mengelola konten web, termasuk jadwal bazaar dan informasi publik.
+- Memiliki akses penuh (ALL ACCESS) ke seluruh fitur dan data sistem.
 
 Super Admin bukan representasi otomatis dari Owner perusahaan.
 
@@ -847,7 +851,7 @@ Permission| Deskripsi
 
 7.3 Authorization Rules
 
-1. Super Admin memiliki kewenangan pengelolaan sistem.
+1. Super Admin memiliki akses penuh (ALL ACCESS) dan melewati pemeriksaan permission per fitur. Kebijakan RLS memiliki cabang khusus untuk role super_admin.
 2. Basic Admin hanya dapat mengakses permission yang diberikan.
 3. Basic Admin tidak dapat memberikan permission kepada dirinya sendiri.
 4. Basic Admin tidak dapat mengubah role sistem.
@@ -855,7 +859,7 @@ Permission| Deskripsi
 6. Permission harus diperiksa pada sisi database menggunakan RLS.
 7. Menyembunyikan tombol pada frontend bukan mekanisme keamanan yang memadai.
 8. Setiap perubahan permission harus dicatat.
-9. Permission admin.manage dan permission.manage hanya dimiliki dan diberikan oleh Super Admin. Ini usulan yang konsisten dengan FR-ADM-003; lihat bagian 19 butir 23.
+9. Permission admin.manage dan permission.manage hanya dimiliki dan diberikan oleh Super Admin (keputusan owner, bagian 19 butir 23).
 10. Basic Admin hanya dapat memberikan permission yang dimilikinya sendiri. Pembatasan ini wajib ditegakkan di database.
 11. Akun Basic Admin yang dinonaktifkan kehilangan akses segera, termasuk sesi yang sedang aktif.
 
@@ -937,6 +941,7 @@ Atribut:
 - registration_deadline
 - loading_at
 - venue_id
+- address_override (opsional; kosong berarti alamat mengikuti venues.address)
 - category (enum: bazaar, exhibition, promotion, community_event, corporate_event)
 - event_status (lihat 8.6)
 - quota
@@ -1168,13 +1173,14 @@ Supabase Storage digunakan untuk:
 - Cover event.
 - Dokumentasi event.
 - Bukti pembayaran.
+- Bukti produk tenant.
 - File pendukung lainnya.
 
 Bukti pembayaran harus disimpan pada bucket privat.
 
 Akses file harus diberikan melalui kebijakan akses yang sesuai.
 
-Bukti pembayaran hanya dapat diunggah oleh admin berwenang melalui dashboard, ke bucket privat, dengan tipe JPG/JPEG, PNG, atau PDF dan ukuran maksimum 10 MB. Pengguna publik/anonim tidak memiliki izin upload.
+Bukti pembayaran hanya dapat diunggah oleh admin berwenang melalui dashboard, ke bucket privat, dengan tipe JPG/JPEG, PNG, atau PDF dan ukuran maksimum 10 MB. Pengguna publik/anonim tidak memiliki izin upload. Bukti produk tenant diterima melalui WhatsApp dan diunggah admin berwenang dengan aturan yang sama.
 
 ---
 
@@ -1324,7 +1330,7 @@ NFR-CMP-01 — Sistem harus dapat diakses melalui perangkat desktop, tablet, dan
 
   11.4 File Upload Security
 
-- NFR-SEC-UPL-01 — Bukti pembayaran hanya dapat diunggah oleh admin berwenang melalui dashboard; pengguna publik/anonim tidak dapat mengunggahnya.
+- NFR-SEC-UPL-01 — Bukti pembayaran dan bukti produk hanya dapat diunggah oleh admin berwenang melalui dashboard; pengguna publik/anonim tidak dapat mengunggahnya.
 - NFR-SEC-UPL-02 — Batasi file ke JPG/JPEG, PNG, atau PDF dengan ukuran maksimum 10 MB.
 - NFR-SEC-UPL-03 — Validasi file yang diunggah.
 - NFR-SEC-UPL-04 — Gunakan bucket privat untuk dokumen sensitif.
@@ -1354,7 +1360,7 @@ NFR-SEC-PRI-02 — Data pribadi tenant dan pendaftar tidak boleh ditampilkan kep
 - BR-GEN-06 — Event yang telah ditutup tidak menerima pendaftaran baru.
 - BR-GEN-07 — Status pembayaran harus dapat ditelusuri.
 - BR-GEN-08 — Perubahan status penting harus dicatat.
-- BR-GEN-09 — Tanggal dan waktu operasional ditampilkan dan ditafsirkan dalam WIB (Asia/Jakarta, UTC+07:00). Zona tampilan telah dikonfirmasi; format penyimpanan timestamp database (UTC atau WIB) masih perlu ditetapkan (lihat bagian 19 butir 20).
+- BR-GEN-09 — Tanggal dan waktu operasional ditampilkan dan ditafsirkan dalam WIB (Asia/Jakarta, UTC+07:00). Timestamp disimpan sebagai timestamptz (lihat bagian 19 butir 20).
 
   12.2 Registration Rules
 
@@ -1533,7 +1539,7 @@ Pengujian pada:
 - Tablet.
 - Desktop.
 
-Pengujian browser mengikuti daftar pada 9.4 (Google Chrome, Microsoft Edge, Mozilla Firefox, Safari) dan dijalankan pada tahap QA.
+Pengujian browser mengikuti daftar pada 9.4 (Google Chrome, Microsoft Edge, Mozilla Firefox, Safari) dan dijalankan di CI (bagian 19 butir 28).
 
 ---
 
@@ -1589,7 +1595,7 @@ Prosedur pemulihan data harus didokumentasikan sebelum sistem digunakan secara o
 
 16.7 Runtime Version
 
-Versi Node.js yang digunakan untuk pengembangan, pengujian, dan build adalah 18.20.8. Versi ini ditetapkan berdasarkan keputusan owner. Alasan utamanya: perangkat pengembangan menjalankan macOS Catalina 10.15.8, yang menurut owner hanya didukung hingga Node.js 18.20.8.
+Versi Node.js yang digunakan untuk pengembangan, pengujian, dan build adalah 18.20.8. Versi ini ditetapkan berdasarkan keputusan owner dan dikonfirmasi ulang pada 25 Desember 2026 (bagian 19 butir 27). Alasan utamanya: perangkat pengembangan menjalankan macOS Catalina 10.15.8, yang menurut owner hanya didukung hingga Node.js 18.20.8.
 
 - Versi ini wajib dikunci di repository melalui file .nvmrc dan field engines pada package.json.
 - Node.js 18 sudah end-of-life, sehingga tidak lagi menerima patch keamanan dari upstream. Risiko ini harus dicatat (lihat 18.3) dan dievaluasi ulang secara berkala (lihat bagian 19 butir 27).
@@ -1687,7 +1693,7 @@ Node.js 18 sudah end-of-life| Tidak ada patch keamanan dari upstream| Pencatatan
 
 19. DECISION LOG AND PENDING CONFIRMATION
 
-Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item yang masih berstatus terbuka harus diselesaikan sebelum implementasi aturan bisnis yang terkait difinalisasi.
+Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item 13, 20, 22, 23, 24, 26, 27, dan 28 diperbarui pada 25 Desember 2026.
 
 1. **Dikonfirmasi** — Nama resmi perusahaan untuk kebutuhan administratif adalah MG’S Event Organizer.
 2. **Dikonfirmasi** — Majestic Grande merupakan kepanjangan resmi MG’S.
@@ -1701,22 +1707,22 @@ Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item ya
 10. **Sebagian dikonfirmasi** — Semua event berbayar; total tarif dan (jika dipilih) nominal DP dinegosiasikan per tenant melalui WhatsApp dan dicatat admin. Skema dapat berupa DP lalu pelunasan atau lunas sekaligus. Pembayaran manual (transfer atau cash) dicatat dan diverifikasi admin di dashboard; rekening tidak ditampilkan/dikunci pada website. Tenggat DP/pelunasan dan presisi nilai uang yang disimpan masih harus ditentukan.
 11. **Sebagian dikonfirmasi** — Pendaftaran yang belum lunas dibatalkan otomatis tujuh hari sebelum loading berdasarkan data pembayaran yang diverifikasi admin; human error pada input/verifikasi dicatat sebagai risiko. Jika tenant membatalkan lebih dari tujuh hari sebelumnya, tidak ada refund dan tidak wajib mencari pengganti. Jika membatalkan 1–6 hari sebelumnya, tidak ada refund dan wajib mencari pengganti. Pembatalan oleh MG’S mengembalikan seluruh pembayaran. Batas waktu tepat untuk pembatalan tenant yang sudah lunas pada hari ke-7, definisi "loading", alur persetujuan pengganti, dan tenggat DP/pelunasan masih perlu ditetapkan.
 12. **Sebagian dikonfirmasi** — Formulir membedakan perusahaan dan perorangan; field rinci untuk tiap tipe tenant masih harus ditentukan.
-13. **Sebagian dikonfirmasi** — Tenant memilih stand dari stok yang masih kosong. Kapan pilihan mengunci alokasi final dan bagaimana menangani penahanan/kedaluwarsa pilihan masih perlu ditetapkan.
+13. **Dikonfirmasi** — Tenant memilih stand dari stok yang masih kosong. Stand dikunci sebagai alokasi saat pembayaran DP atau pelunasan terverifikasi oleh admin. Stand pilihan dari pendaftaran yang belum terverifikasi ditahan dengan status menunggu verifikasi pada situs web. Masih perlu ditetapkan: batas waktu penahanan stand sebelum verifikasi dan mekanisme kedaluwarsanya.
 14. **Dikonfirmasi** — Identitas utama website menggunakan warna pastel yang lembut, sesuai logo pink/lavender/putih/gold dan makna brand megah namun santai/ramah. Tema kampanye tiap event tetap dapat berbeda.
 15. **Sebagian dikonfirmasi** — Nilai status pada bagian 8.6 disetujui. Keputusan membuka kembali pendaftaran melalui transisi closed ke published belum ditetapkan.
 16. **Dikonfirmasi** — Email menjadi identitas pencegahan pendaftaran ganda untuk event yang sama (FR-REG-006).
 17. **Dikonfirmasi** — Status pendaftaran dicek menggunakan kode registrasi dan email (FR-REG-004).
 18. **Sebagian dikonfirmasi** — Upload bukti pembayaran hanya dilakukan admin melalui dashboard; tenant mengirim bukti kepada admin di luar website. Mekanisme anti-spam inquiry publik masih harus dipilih.
 19. **Dikonfirmasi** — Bukti pembayaran berformat JPG/JPEG, PNG, atau PDF dengan ukuran maksimum 10 MB.
-20. **Sebagian dikonfirmasi** — Zona operasional dan tampilan adalah WIB (Asia/Jakarta, UTC+07:00). Representasi timestamp pada database (UTC atau WIB) masih harus ditentukan.
+20. **Dikonfirmasi** — Zona operasional dan tampilan adalah WIB (Asia/Jakarta, UTC+07:00). Timestamp disimpan sebagai timestamptz dan ditampilkan dalam WIB.
 21. **Dikonfirmasi** — Kategori event menggunakan enum tetap berdasarkan jenis kegiatan MG’S: bazaar, exhibition, promotion, community_event, corporate_event.
-22. **Belum dikonfirmasi** — Apakah event dapat menggunakan alamat khusus yang berbeda dari venue, atau selalu mewarisi alamat venue.
-23. **Belum dikonfirmasi** — Pemberi/pemilik permission admin.manage dan permission.manage. Usulan di bagian 7.3 belum dianggap keputusan final.
-24. **Belum dikonfirmasi** — Prosedur teknis bootstrap Super Admin pertama.
+22. **Dikonfirmasi** — Event dapat memiliki alamat khusus yang berbeda dari venue. Secara default alamat mengikuti venue. Beberapa event dapat memakai gedung yang sama dengan timeline berbeda.
+23. **Dikonfirmasi** — Permission admin.manage dan permission.manage hanya dimiliki dan diberikan oleh Super Admin (bagian 7.3 poin 9).
+24. **Belum dikonfirmasi** — Prosedur teknis bootstrap Super Admin pertama. Owner menyatakan Super Admin memiliki akses penuh (ALL ACCESS) dan mengelola konten web (jadwal bazaar, informasi); prosedur bootstrap belum dijelaskan.
 25. **Dikonfirmasi** — Riwayat status pembayaran menggunakan tabel payment_status_history terpisah dari activity_logs.
-26. **Sebagian dikonfirmasi** — Pendaftar adalah tenant (perusahaan/perorangan) dengan email kontak; daftar field formulir dan kebutuhan konfigurasi per event masih harus ditentukan.
-27. **Belum dikonfirmasi** — Evaluasi upgrade Node.js setelah 18.20.8 karena versi 18 sudah end-of-life; evaluasi ulang juga jika perangkat pengembangan berubah (16.7).
-28. **Belum dikonfirmasi** — Lingkungan pengujian E2E lintas browser (Chromium, Edge, Firefox, Safari) yang tidak bergantung pada macOS Catalina (16.7).
+26. **Sebagian dikonfirmasi** — Pendaftar adalah tenant (perusahaan/perorangan) dengan kontak dan email. Formulir web tidak memiliki unggahan file oleh tenant; bukti produk dikirim melalui WhatsApp saat verifikasi dan diunggah admin ke dashboard dengan batas PNG, JPG/JPEG, atau PDF maksimum 10 MB (dikonfirmasi owner). Daftar field formulir dan kebutuhan konfigurasi per event masih harus ditentukan.
+27. **Dikonfirmasi** — Node.js tetap 18.20.8 (keputusan owner, 25 Desember 2026) karena perangkat pengembangan macOS Catalina 10.15.8 hanya mendukung hingga versi tersebut. Risiko Node.js 18 end-of-life tetap dicatat (18.3). Upgrade hanya dievaluasi ulang jika perangkat pengembangan berubah (16.7).
+28. **Dikonfirmasi** — Pengujian E2E lintas browser (Chromium, Edge, Firefox, Safari) dijalankan di CI, tidak di perangkat pengembangan macOS Catalina (16.7). Konfigurasi runner CI dan pemenuhan pengujian Safari masih perlu ditetapkan.
 
 Keputusan yang belum dikonfirmasi tidak boleh diimplementasikan sebagai aturan bisnis permanen.
 
@@ -1770,6 +1776,7 @@ Version| Date| Description
 1.2.6| 24 December 2026| Konfirmasi tarif dinegosiasikan per tenant melalui WhatsApp dan nominal kesepakatan dicatat admin pada pendaftaran; kebijakan DP/termin tetap terbuka
 1.2.7| 24 December 2026| Konfirmasi pilihan skema pembayaran per tenant: DP lalu pelunasan atau lunas sekaligus; nominal DP dan tenggat pembayaran masih menunggu konfirmasi
 1.2.8| 24 December 2026| Konfirmasi nominal DP dinegosiasikan per tenant bersama total biaya; tenggat pembayaran dan presisi nominal masih terbuka
+1.2.9| 25 December 2026| Keputusan owner: alamat event (22), pemberi admin.manage dan permission.manage (23), Super Admin ALL ACCESS dan pengelolaan konten web (7.1, 7.3), formulir tanpa unggahan tenant dan bukti produk via WhatsApp (26), Node.js 18.20.8 (27), E2E di CI (28), timestamptz dan tampilan WIB (20), stand terkunci saat pembayaran terverifikasi dengan penahanan menunggu verifikasi (13); bootstrap Super Admin (24) tetap terbuka
 
 Appendix C — Technical Baseline
 
