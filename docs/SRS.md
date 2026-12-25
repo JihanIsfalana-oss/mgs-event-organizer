@@ -476,7 +476,7 @@ FR-REG-001 — Registration Form
 
 Pendaftaran pada sistem hanya untuk tenant. Formulir harus membedakan tenant perusahaan dan tenant perorangan. Calon tenant dapat memulai pendaftaran melalui website atau menghubungi admin melalui WhatsApp maupun janji temu offline.
 
-Formulir web mengumpulkan data kontak tenant (nomor kontak dan email) serta data usaha. Formulir web tidak menyediakan unggahan file oleh tenant; bukti produk dikirim tenant melalui WhatsApp admin saat verifikasi (bagian 19 butir 26). Field rinci untuk tiap tipe tenant masih harus dikonfirmasi (bagian 19 butir 12). Setelah pendaftaran online, sistem menyediakan tindakan untuk membuka WhatsApp admin dengan template pesan berisi profil tenant dan pilihan tenant/event. Nomor WhatsApp admin harus dikonfigurasi, bukan dikarang atau dikunci dalam kode.
+Formulir web mengumpulkan data kontak tenant (nomor kontak dan email) serta data usaha. Formulir web tidak menyediakan unggahan file oleh tenant; bukti produk dikirim tenant melalui WhatsApp admin saat verifikasi (bagian 19 butir 26). Field formulir tetap, dengan dua variasi berdasarkan tipe tenant (bagian 19 butir 26). Setelah pendaftaran online, sistem menyediakan tindakan untuk membuka WhatsApp admin dengan template pesan berisi profil tenant dan pilihan tenant/event. Nomor WhatsApp admin harus dikonfigurasi, bukan dikarang atau dikunci dalam kode.
 
 Prioritas: P0.
 
@@ -591,7 +591,7 @@ Prioritas: P0.
 
 FR-TEN-004 — Stand Allocation
 
-Untuk event dengan stand, tenant memilih stand yang masih tersedia sesuai stok. Sistem harus menampilkan ketersediaan terkini dan mencegah satu stand dialokasikan kepada lebih dari satu tenant. Pilihan dikunci sebagai alokasi saat pembayaran DP atau pelunasan terverifikasi admin. Stand pilihan dari pendaftaran yang belum terverifikasi ditahan dengan status menunggu verifikasi (lihat bagian 19 butir 13).
+Untuk event dengan stand, tenant memilih stand yang masih tersedia sesuai stok. Sistem harus menampilkan ketersediaan terkini dan mencegah satu stand dialokasikan kepada lebih dari satu tenant. Pilihan dikunci sebagai alokasi saat pembayaran DP atau pelunasan terverifikasi admin. Stand pilihan dari pendaftaran yang belum terverifikasi ditahan dengan status menunggu verifikasi sampai tujuh hari sebelum loading (lihat bagian 19 butir 13). Nomor stand unik per gedung dan dapat dipakai berulang di setiap event.
 
 Prioritas: P1.
 
@@ -661,7 +661,7 @@ Prioritas: P0.
 
 FR-ADM-005 — Bootstrap Super Admin
 
-Sistem harus memiliki prosedur bootstrap yang didokumentasikan untuk membuat Super Admin pertama. Prosedur ini tidak boleh berupa pendaftaran publik dan tidak boleh menyimpan kredensial di repository.
+Sistem harus memiliki prosedur bootstrap yang didokumentasikan untuk membuat Super Admin pertama. Prosedur ini tidak boleh berupa pendaftaran publik dan tidak boleh menyimpan kredensial di repository. Prosedur yang disetujui: migration SQL membuat struktur, akun Super Admin pertama dibuat melalui Supabase Auth, lalu role super_admin diset manual oleh maintainer (bagian 19 butir 24).
 
 Prioritas: P0.
 
@@ -986,7 +986,7 @@ Atribut:
 
 Menyimpan pendaftaran tenant untuk suatu event.
 
-Tipe tenant hanya perusahaan atau perorangan. Field rinci formulir masih harus dikonfirmasi (lihat bagian 19 butir 12 dan 26).
+Tipe tenant hanya perusahaan atau perorangan. Field formulir tetap (lihat bagian 19 butir 26).
 
 Atribut:
 
@@ -996,10 +996,10 @@ Atribut:
 - registration_code
 - tenant_type (company atau individual)
 - contact_email
-- agreed_fee_amount (total biaya yang disepakati tenant dengan admin; nilai presisi/tipe database perlu ditetapkan)
+- agreed_fee_amount (total biaya yang disepakati tenant dengan admin; disimpan sebagai numerik desimal, lihat bagian 19 butir 10)
 - payment_plan (full_payment atau down_payment_then_balance)
 - agreed_down_payment_amount (nominal DP yang disepakati; nullable untuk full_payment)
-- registration_data
+- stand_id (nullable; kosong jika event tanpa stand)
 - registration_status
 - created_at
 - updated_at
@@ -1087,9 +1087,9 @@ Kategori event berupa enum tetap: bazaar, exhibition, promotion, community_event
 
 Tipe tenant untuk pendaftaran: company (perusahaan) atau individual (perorangan). Tipe ini disimpan sebagai enum, bukan tabel.
 
-15. registration_form_fields (usulan)
+15. registration_form_fields (ditunda ke P2, tidak digunakan di MVP)
 
-Jika formulir tetap dikonfigurasi per event, entitas ini menyimpan field per event dan tenant_type. Keputusan konfigurasi dan field aktual masih terbuka (bagian 19 butir 26).
+Tidak digunakan di MVP karena formulir bersifat tetap (bagian 19 butir 26).
 
 Atribut:
 
@@ -1132,6 +1132,18 @@ Atribut:
 - notes
 - created_at
 
+18. stands
+
+Menyimpan stand per gedung (lihat bagian 19 butir 13).
+
+Atribut:
+
+- id
+- venue_id
+- stand_number
+- created_at
+- updated_at
+
   8.3 Database Relationship
 
 Relasi utama:
@@ -1164,6 +1176,7 @@ Relasi utama:
 12. Tabel activity_logs hanya dapat ditulis melalui trigger atau fungsi database, bukan langsung dari client, dan tidak dapat diubah atau dihapus oleh Basic Admin.
 13. Tabel payment_status_history diisi otomatis saat status pembayaran berubah.
 14. Job pembatalan otomatis hanya membatalkan registration jika jumlah pembayaran terverifikasi belum memenuhi kewajiban pembayaran yang tercatat; bukti yang baru diunggah tanpa verifikasi tidak dihitung sebagai pembayaran lunas.
+15. Gunakan unique constraint pada stands(venue_id, stand_number). Satu stand hanya dapat dialokasikan kepada satu registration aktif per event, ditegakkan di database melalui unique constraint pada event_registrations(event_id, stand_id) untuk registration berstatus submitted, awaiting_payment, atau confirmed.
 
 8.5 Storage Specification
 
@@ -1191,11 +1204,12 @@ Nilai status berikut disetujui untuk implementasi berdasarkan FR-EVT, FR-REG, FR
 event_status: draft, published, closed, cancelled.
 
 - Transisi yang disetujui: draft ke published, published ke closed, published ke cancelled, closed ke cancelled.
-- Transisi closed ke published (membuka kembali pendaftaran) belum ditetapkan (lihat bagian 19 butir 15).
+- Transisi closed ke published (membuka kembali pendaftaran) disetujui untuk Super Admin dan Basic Admin yang berwenang (lihat bagian 19 butir 15).
 
 registration_status: submitted, awaiting_payment, confirmed, rejected, cancelled.
 
 - Seluruh event berbayar. Pendaftaran masuk ke awaiting_payment setelah data pendaftaran diterima; menjadi confirmed setelah pembayaran diverifikasi.
+- Status tampilan web "menunggu verifikasi" untuk pendaftaran yang stand-nya ditahan dipetakan ke registration_status = awaiting_payment (lihat bagian 19 butir 13).
 
 payment_status: pending, submitted, verified, rejected.
 
@@ -1378,7 +1392,7 @@ NFR-SEC-PRI-02 — Data pribadi tenant dan pendaftar tidak boleh ditampilkan kep
 - BR-PAY-03 — Pembayaran harus diverifikasi oleh admin berwenang.
 - BR-PAY-04 — Pembayaran yang ditolak harus memiliki alasan.
 - BR-PAY-05 — Status pembayaran harus tercatat.
-- BR-PAY-06 — Nilai biaya dinyatakan dalam rupiah. Ketentuan presisi/penyimpanan uang sebagai nilai integer tanpa desimal belum dikonfirmasi (lihat bagian 19 butir 10).
+- BR-PAY-06 — Nilai biaya dinyatakan dalam rupiah dan disimpan sebagai nilai numerik desimal (lihat bagian 19 butir 10).
 
   12.4 Tenant Cancellation Rules
 
@@ -1693,7 +1707,7 @@ Node.js 18 sudah end-of-life| Tidak ada patch keamanan dari upstream| Pencatatan
 
 19. DECISION LOG AND PENDING CONFIRMATION
 
-Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item 13, 20, 22, 23, 24, 26, 27, dan 28 diperbarui pada 25 Desember 2026.
+Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item 10, 11, 12, 13, 15, 18, 20, 22, 23, 24, 26, 27, dan 28 diperbarui pada 25 Desember 2026.
 
 1. **Dikonfirmasi** — Nama resmi perusahaan untuk kebutuhan administratif adalah MG’S Event Organizer.
 2. **Dikonfirmasi** — Majestic Grande merupakan kepanjangan resmi MG’S.
@@ -1704,23 +1718,23 @@ Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item 13
 7. **Dikonfirmasi** — Pendaftaran sistem hanya mencakup tenant, bukan pengunjung.
 8. **Dikonfirmasi** — Tenant dapat mendaftar online melalui website atau offline melalui janji temu/WhatsApp admin.
 9. **Dikonfirmasi** — Semua event memiliki biaya pendaftaran.
-10. **Sebagian dikonfirmasi** — Semua event berbayar; total tarif dan (jika dipilih) nominal DP dinegosiasikan per tenant melalui WhatsApp dan dicatat admin. Skema dapat berupa DP lalu pelunasan atau lunas sekaligus. Pembayaran manual (transfer atau cash) dicatat dan diverifikasi admin di dashboard; rekening tidak ditampilkan/dikunci pada website. Tenggat DP/pelunasan dan presisi nilai uang yang disimpan masih harus ditentukan.
-11. **Sebagian dikonfirmasi** — Pendaftaran yang belum lunas dibatalkan otomatis tujuh hari sebelum loading berdasarkan data pembayaran yang diverifikasi admin; human error pada input/verifikasi dicatat sebagai risiko. Jika tenant membatalkan lebih dari tujuh hari sebelumnya, tidak ada refund dan tidak wajib mencari pengganti. Jika membatalkan 1–6 hari sebelumnya, tidak ada refund dan wajib mencari pengganti. Pembatalan oleh MG’S mengembalikan seluruh pembayaran. Batas waktu tepat untuk pembatalan tenant yang sudah lunas pada hari ke-7, definisi "loading", alur persetujuan pengganti, dan tenggat DP/pelunasan masih perlu ditetapkan.
-12. **Sebagian dikonfirmasi** — Formulir membedakan perusahaan dan perorangan; field rinci untuk tiap tipe tenant masih harus ditentukan.
-13. **Dikonfirmasi** — Tenant memilih stand dari stok yang masih kosong. Stand dikunci sebagai alokasi saat pembayaran DP atau pelunasan terverifikasi oleh admin. Stand pilihan dari pendaftaran yang belum terverifikasi ditahan dengan status menunggu verifikasi pada situs web. Masih perlu ditetapkan: batas waktu penahanan stand sebelum verifikasi dan mekanisme kedaluwarsanya.
+10. **Dikonfirmasi** — Semua event berbayar; total tarif dan (jika dipilih) nominal DP dinegosiasikan per tenant melalui WhatsApp dan dicatat admin. Skema dapat berupa DP lalu pelunasan atau lunas sekaligus. Pembayaran manual (transfer atau cash) dicatat dan diverifikasi admin di dashboard; rekening tidak ditampilkan/dikunci pada website. DP dilakukan saat verifikasi ke admin melalui WhatsApp. Tenggat DP/pelunasan sama dengan tenggat pembatalan otomatis, yaitu tujuh hari sebelum loading. Nilai uang disimpan sebagai tipe numerik desimal NUMERIC(14,2), bukan float (dikonfirmasi owner).
+11. **Dikonfirmasi** — Pendaftaran yang belum lunas dibatalkan otomatis tujuh hari sebelum loading berdasarkan data pembayaran yang diverifikasi admin; human error pada input/verifikasi dicatat sebagai risiko. Loading didefinisikan sebagai hari barang-barang masuk ke gedung event. Jika tenant membatalkan lebih dari tujuh hari sebelumnya, tidak ada refund dan tidak wajib mencari pengganti. Jika membatalkan 1–6 hari sebelumnya, tidak ada refund dan wajib mencari pengganti. Pembatalan oleh MG’S mengembalikan seluruh pembayaran. Pengganti disetujui melalui verifikasi WhatsApp, lalu admin memperbarui statusnya di situs web melalui dashboard.
+12. **Dikonfirmasi** — Formulir membedakan tenant perusahaan dan perorangan. Formulir bersifat tetap (tidak dikonfigurasi per event) dengan dua variasi berdasarkan tipe tenant. Rincian field pada butir 26 (rekomendasi analis berdasarkan data SRS).
+13. **Dikonfirmasi** — Tenant memilih stand dari stok yang masih kosong. Stand dikunci sebagai alokasi saat pembayaran DP atau pelunasan terverifikasi oleh admin. Stand pilihan dari pendaftaran yang belum terverifikasi ditahan dengan status menunggu verifikasi pada situs web, sampai tujuh hari sebelum loading; setelah itu stand dilepas bersamaan dengan pembatalan otomatis (FR-REG-007). Nomor stand unik per gedung dan dapat dipakai berulang pada setiap event di gedung tersebut. Satu stand hanya dapat dialokasikan kepada satu registration aktif per event.
 14. **Dikonfirmasi** — Identitas utama website menggunakan warna pastel yang lembut, sesuai logo pink/lavender/putih/gold dan makna brand megah namun santai/ramah. Tema kampanye tiap event tetap dapat berbeda.
-15. **Sebagian dikonfirmasi** — Nilai status pada bagian 8.6 disetujui. Keputusan membuka kembali pendaftaran melalui transisi closed ke published belum ditetapkan.
+15. **Dikonfirmasi** — Nilai status pada bagian 8.6 disetujui. Event dapat dibuka kembali dari closed ke published oleh Super Admin maupun Basic Admin yang berwenang. Hak ini diberikan melalui permission event.update (dikonfirmasi owner).
 16. **Dikonfirmasi** — Email menjadi identitas pencegahan pendaftaran ganda untuk event yang sama (FR-REG-006).
 17. **Dikonfirmasi** — Status pendaftaran dicek menggunakan kode registrasi dan email (FR-REG-004).
-18. **Sebagian dikonfirmasi** — Upload bukti pembayaran hanya dilakukan admin melalui dashboard; tenant mengirim bukti kepada admin di luar website. Mekanisme anti-spam inquiry publik masih harus dipilih.
+18. **Dikonfirmasi** — Upload bukti pembayaran hanya dilakukan admin melalui dashboard; tenant mengirim bukti kepada admin di luar website. Mekanisme anti-spam inquiry publik: Cloudflare Turnstile dengan verifikasi di sisi server, honeypot field, dan rate limit per alamat IP pada endpoint inquiry (rekomendasi analis yang disetujui owner).
 19. **Dikonfirmasi** — Bukti pembayaran berformat JPG/JPEG, PNG, atau PDF dengan ukuran maksimum 10 MB.
 20. **Dikonfirmasi** — Zona operasional dan tampilan adalah WIB (Asia/Jakarta, UTC+07:00). Timestamp disimpan sebagai timestamptz dan ditampilkan dalam WIB.
 21. **Dikonfirmasi** — Kategori event menggunakan enum tetap berdasarkan jenis kegiatan MG’S: bazaar, exhibition, promotion, community_event, corporate_event.
 22. **Dikonfirmasi** — Event dapat memiliki alamat khusus yang berbeda dari venue. Secara default alamat mengikuti venue. Beberapa event dapat memakai gedung yang sama dengan timeline berbeda.
 23. **Dikonfirmasi** — Permission admin.manage dan permission.manage hanya dimiliki dan diberikan oleh Super Admin (bagian 7.3 poin 9).
-24. **Belum dikonfirmasi** — Prosedur teknis bootstrap Super Admin pertama. Owner menyatakan Super Admin memiliki akses penuh (ALL ACCESS) dan mengelola konten web (jadwal bazaar, informasi); prosedur bootstrap belum dijelaskan.
+24. **Dikonfirmasi** — Prosedur bootstrap Super Admin pertama dilakukan melalui migration SQL. Akun dibuat melalui Supabase Auth, lalu role super_admin diset manual oleh maintainer. Owner juga menyatakan Super Admin memiliki akses penuh (ALL ACCESS) dan mengelola konten web (jadwal bazaar, informasi).
 25. **Dikonfirmasi** — Riwayat status pembayaran menggunakan tabel payment_status_history terpisah dari activity_logs.
-26. **Sebagian dikonfirmasi** — Pendaftar adalah tenant (perusahaan/perorangan) dengan kontak dan email. Formulir web tidak memiliki unggahan file oleh tenant; bukti produk dikirim melalui WhatsApp saat verifikasi dan diunggah admin ke dashboard dengan batas PNG, JPG/JPEG, atau PDF maksimum 10 MB (dikonfirmasi owner). Daftar field formulir dan kebutuhan konfigurasi per event masih harus ditentukan.
+26. **Dikonfirmasi** (rekomendasi analis berdasarkan data SRS) — Pendaftar adalah tenant (perusahaan/perorangan). Formulir web tetap dengan field umum: nama penanggung jawab, nomor kontak (WhatsApp), email, nama usaha, kategori usaha (enum sesuai bagian 13.2: fashion, food & beverage, multi product, beauty, accessories, handmade), dan deskripsi usaha singkat. Tambahan untuk perusahaan: alamat usaha. Tambahan untuk perorangan: alamat domisili. Formulir tidak meminta NIK, tidak meminta NPWP tenant, dan tidak memiliki unggahan file; bukti produk dikirim melalui WhatsApp saat verifikasi lalu diunggah admin ke dashboard. Tenant perusahaan menggunakan NPWP Robert (co-owner), dikonfirmasi owner.
 27. **Dikonfirmasi** — Node.js tetap 18.20.8 (keputusan owner, 25 Desember 2026) karena perangkat pengembangan macOS Catalina 10.15.8 hanya mendukung hingga versi tersebut. Risiko Node.js 18 end-of-life tetap dicatat (18.3). Upgrade hanya dievaluasi ulang jika perangkat pengembangan berubah (16.7).
 28. **Dikonfirmasi** — Pengujian E2E lintas browser (Chromium, Edge, Firefox, Safari) dijalankan di CI, tidak di perangkat pengembangan macOS Catalina (16.7). Konfigurasi runner CI dan pemenuhan pengujian Safari masih perlu ditetapkan.
 
@@ -1776,7 +1790,7 @@ Version| Date| Description
 1.2.6| 24 December 2026| Konfirmasi tarif dinegosiasikan per tenant melalui WhatsApp dan nominal kesepakatan dicatat admin pada pendaftaran; kebijakan DP/termin tetap terbuka
 1.2.7| 24 December 2026| Konfirmasi pilihan skema pembayaran per tenant: DP lalu pelunasan atau lunas sekaligus; nominal DP dan tenggat pembayaran masih menunggu konfirmasi
 1.2.8| 24 December 2026| Konfirmasi nominal DP dinegosiasikan per tenant bersama total biaya; tenggat pembayaran dan presisi nominal masih terbuka
-1.2.9| 25 December 2026| Keputusan owner: alamat event (22), pemberi admin.manage dan permission.manage (23), Super Admin ALL ACCESS dan pengelolaan konten web (7.1, 7.3), formulir tanpa unggahan tenant dan bukti produk via WhatsApp (26), Node.js 18.20.8 (27), E2E di CI (28), timestamptz dan tampilan WIB (20), stand terkunci saat pembayaran terverifikasi dengan penahanan menunggu verifikasi (13); bootstrap Super Admin (24) tetap terbuka
+1.2.9| 25 December 2026| Keputusan owner: alamat event (22), pemberi admin.manage dan permission.manage (23), Super Admin ALL ACCESS dan pengelolaan konten web (7.1, 7.3), formulir tanpa unggahan tenant dan bukti produk via WhatsApp (26), Node.js 18.20.8 (27), E2E di CI (28), timestamptz dan tampilan WIB (20), stand terkunci saat pembayaran terverifikasi dengan penahanan menunggu verifikasi (13); bootstrap Super Admin (24) via migration SQL dengan role diset manual, penahanan stand sampai H-7, nomor stand unik per gedung dan dapat dipakai ulang per event (13), tenggat pembayaran H-7 (10), definisi loading (11), reopen closed ke published (15), anti-spam Turnstile dan rate limit (18), desimal NUMERIC(14,2) (10), pengganti via WA (11), formulir tetap tanpa NIK/NPWP/unggahan dengan NPWP Robert untuk perusahaan (12, 26), reopen via event.update (15)
 
 Appendix C — Technical Baseline
 
