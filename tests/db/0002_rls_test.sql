@@ -1,5 +1,3 @@
-\
-set ON_ERROR_STOP 0
 create schema
 if not exists test_harness;
 grant usage on schema test_harness to public;
@@ -109,10 +107,9 @@ from public.create_registration('33333333-3333-3333-3333-333333333301', 'individ
 select *
 from public.create_registration('33333333-3333-3333-3333-333333333301', 'individual', 'Eka', 'Eka', 'e@x', '0816', 'beauty', 'desc', 'Alamat E', null);
 
-select id as rid_a
-from public.event_registrations
-where contact_email = 'a@x'
-\gset
+select set_config('test.rid_a', (select id::text
+  from public.event_registrations
+  where contact_email = 'a@x'), false);
 -- Negosiasi tagihan (diisi admin setelah WA, FR-PAY-001)
 update public.event_registrations set agreed_fee_amount = 1000000, payment_plan = 'down_payment_then_balance', agreed_down_payment_amount = 500000 where contact_email = 'a@x';
 update public.event_registrations set agreed_fee_amount = null where contact_email = 'b@x';
@@ -138,7 +135,7 @@ update public.payments set payment_status = 'verified', verified_by = 'a0000000-
 from public.event_registrations
 where contact_email = 'e@x');
 
-\echo '===== A. Anon (publik) ====='
+select '===== A. Anon (publik) =====' as info;
 set role anon;
 select test_harness.expect_count($q$select *
 from public.events$q$, 1, 'anon hanya melihat event published/closed');
@@ -171,7 +168,7 @@ from public.check_registration_status((select registration_code
   where contact_email='a@x'), 'A@X')
 $q$, 1, 'cek status: kode + email benar (tidak peka huruf)');
 
-\echo '===== B. Basic Admin 1 (event.read, dashboard.read) ====='
+select '===== B. Basic Admin 1 (event.read, dashboard.read) =====' as info;
 reset role;
 select set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-000000000002', false);
 set role authenticated;
@@ -194,8 +191,7 @@ select test_harness.expect_fail($q$insert
 into public.activity_logs
 (action, entity_type) values
 ('fake','events')$q$, 'BA1 tidak dapat menulis activity_logs langsung');
-select test_harness.expect_fail('insert into public.payments (registration_id, amount, payment_method) values (''' || :'rid_a'
-|| ''', 1000, ''cash'')', 'BA1 tidak dapat mencatat pembayaran (tanpa payment.verify)');
+select test_harness.expect_fail('insert into public.payments (registration_id, amount, payment_method) values (''' || current_setting('test.rid_a') || ''', 1000, ''cash'')', 'BA1 tidak dapat mencatat pembayaran (tanpa payment.verify)');
 select test_harness.expect_rows($q$update
 public.admin_profiles
 set role
@@ -205,7 +201,7 @@ public.admin_profiles
 set is_active
 = false where id = 'a0000000-0000-0000-0000-000000000001'$q$, 0, 'BA1 tidak dapat menonaktifkan Super Admin');
 
-\echo '===== C. Anti-eskalasi (BA1 diberi permission.manage oleh maintainer) ====='
+select '===== C. Anti-eskalasi (BA1 diberi permission.manage oleh maintainer) =====' as info;
 reset role;
 insert into public.admin_permissions
   (admin_id, permission_id, assigned_by)
@@ -249,7 +245,7 @@ from public.permissions
 where permission_key='dashboard.read'
 $q$, 'BA1 tidak dapat mengelola akun Super Admin (7.3 poin 5)');
 
-\echo '===== D. Super Admin ====='
+select '===== D. Super Admin =====' as info;
 reset role;
 select set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-000000000001', false);
 set role authenticated;
@@ -312,7 +308,7 @@ public.event_registrations
 set registration_status
 = 'confirmed' where contact_email = 'e@x'$q$, 'SA: awaiting_payment -> confirmed (e@x lunas)');
 
-\echo '===== E. Pendaftaran: duplikasi, stand, kuota ====='
+select '===== E. Pendaftaran: duplikasi, stand, kuota =====' as info;
 reset role;
 select test_harness.expect_fail($q$select *
 from public.create_registration('33333333-3333-3333-3333-333333333301','individual','Dup','Dup','A@x','1','beauty','d','a',null)
@@ -332,7 +328,7 @@ from public.create_registration('33333333-3333-3333-3333-333333333301','individu
 $q$, 'kuota penuh ditolak (quota=5, aktif=5)');
 update public.events set quota = 10 where slug = 'bz-jan';
 
-\echo '===== F. Auto-cancel H-7 (WIB) ====='
+select '===== F. Auto-cancel H-7 (WIB) =====' as info;
 reset role;
 select 'sebelum H-7 (18 Jan)' as info, public.auto_cancel_unpaid_registrations('2027-01-18 10:00+07') as dibatalkan;
 select 'H-7 (19 Jan)' as info, public.auto_cancel_unpaid_registrations('2027-01-19 10:00+07') as dibatalkan;
@@ -344,7 +340,7 @@ select test_harness.expect_ok($q$select *
 from public.create_registration('33333333-3333-3333-3333-333333333301','individual','Pengganti','P','g@x','1','beauty','d','a','22222222-2222-2222-2222-222222222201')
 $q$, 'stand A1 dilepas setelah cancel dan dipakai pendaftar baru');
 
-\echo '===== G. Audit ====='
+select '===== G. Audit =====' as info;
 select action, count(*)
 from public.activity_logs
 group by action
