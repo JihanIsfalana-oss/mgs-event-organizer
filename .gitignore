@@ -185,4 +185,4 @@ Desktop.ini
 *.tsbuildinfo
 
 # Optional deployment artifacts
-.vercel/
+.vercel/logs/
