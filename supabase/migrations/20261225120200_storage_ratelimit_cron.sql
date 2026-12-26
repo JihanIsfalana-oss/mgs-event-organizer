@@ -1,5 +1,4 @@
 -- MG'S Event Organizer — bucket bukti privat, rate limit, dan jadwal auto-cancel
--- Prasyarat: 0001, 0002. Di Supabase, schema storage dan pg_cron tersedia.
 
 -- ===== Bucket bukti (bagian 8.5, NFR-SEC-UPL-01..05) =====
 -- Bukti pembayaran dan bukti produk disimpan di bucket privat. Batas 10 MB dan tipe file dibatasi di bucket.
@@ -122,12 +121,9 @@ begin
   if exists (select 1
   from pg_available_extensions
   where name = 'pg_cron') then
-  create schema
-  if not exists extensions;
-create extension
-if not exists pg_cron
-with schema extensions;
-    perform cron.schedule
+  create extension
+  if not exists pg_cron;
+perform cron.schedule
 ('auto-cancel-unpaid-h7', '0 1 * * *',
       $cmd$select public.auto_cancel_unpaid_registrations
 ();$cmd$);
