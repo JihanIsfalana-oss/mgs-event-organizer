@@ -1,0 +1,441 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4001 3316" width="4001" height="3316" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="2000" y="54" text-anchor="middle" font-size="26" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#111">ERD Konseptual — MG'S Event Organizer</text>
+<text x="2000" y="82" text-anchor="middle" font-size="14" font-family="Helvetica, Arial, sans-serif" fill="#444">Notasi Chen · dari docs/ERD_chen.md · SRS v1.2.9</text>
+<g transform="translate(-204.8,-11.0)">
+<line x1="1780.0" y1="1060.0" x2="1928.1" y2="1186.9" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1780.0" y1="1060.0" x2="1593.1" y2="1004.4" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1780.0" y1="1060.0" x2="1766.4" y2="865.5" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1780.0" y1="1060.0" x2="1855.3" y2="880.1" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1780.0" y1="1060.0" x2="1928.1" y2="933.1" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1100.0" y1="420.0" x2="1007.1" y2="568.3" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1100.0" y1="420.0" x2="1132.4" y2="248.0" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="2980.0" x2="2648.1" y2="3059.0" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="2980.0" x2="2535.4" y2="3169.6" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="2980.0" x2="2377.5" y2="3166.6" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="2980.0" x2="2269.0" y2="3051.8" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="2980.0" x2="2382.5" y2="2791.3" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="2980.0" x2="2540.4" y2="2792.5" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1780.0" y1="2340.0" x2="1605.0" y2="2340.0" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="2340.0" x2="3429.7" y2="2389.8" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="2340.0" x2="3396.4" y2="2483.8" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="2340.0" x2="3333.7" y2="2561.2" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="2340.0" x2="3248.6" y2="2613.2" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="2340.0" x2="3151.1" y2="2633.8" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="2340.0" x2="3052.3" y2="2620.6" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="2340.0" x2="2849.7" y2="2386.6" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="2340.0" x2="2850.8" y2="2286.9" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="2340.0" x2="3052.3" y2="2059.4" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="2340.0" x2="3151.1" y2="2046.2" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="2340.0" x2="3248.6" y2="2066.8" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="2340.0" x2="3333.7" y2="2118.8" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="2340.0" x2="3396.4" y2="2196.2" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="2340.0" x2="3429.7" y2="2290.2" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="1700.0" x2="3360.9" y2="1767.4" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="1700.0" x2="3285.6" y2="1879.3" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="1700.0" x2="3160.7" y2="1930.1" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="1700.0" x2="3028.7" y2="1902.4" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="1700.0" x2="2934.6" y2="1805.7" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="1700.0" x2="3028.7" y2="1497.6" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="1700.0" x2="3160.7" y2="1469.9" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="1700.0" x2="3285.6" y2="1520.7" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3140.0" y1="1700.0" x2="3360.9" y2="1632.6" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1700.0" x2="2533.0" y2="2005.4" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1700.0" x2="2470.6" y2="2097.9" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1700.0" x2="2403.4" y2="2008.8" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1700.0" x2="2308.9" y2="2068.2" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1700.0" x2="2206.3" y2="1515.0" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1700.0" x2="2193.8" y2="1404.1" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1700.0" x2="2302.7" y2="1428.2" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1700.0" x2="2336.1" y2="1321.8" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1700.0" x2="2703.5" y2="1501.7" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1700.0" x2="2813.9" y2="1517.8" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1060.0" x2="2667.0" y2="1110.3" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1060.0" x2="2620.7" y2="1199.8" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1060.0" x2="2336.6" y2="1233.6" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1060.0" x2="2270.6" y2="962.5" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1060.0" x2="2336.6" y2="886.4" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1060.0" x2="2620.7" y2="920.2" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="1060.0" x2="2667.0" y2="1009.7" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="420.0" x2="2606.8" y2="534.2" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="420.0" x2="2276.5" y2="450.2" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="420.0" x2="2385.5" y2="249.6" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="420.0" x2="2606.8" y2="305.8" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1780.0" y1="1700.0" x2="1900.0" y2="1853.7" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1780.0" y1="1700.0" x2="1741.0" y2="1891.1" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1780.0" y1="1700.0" x2="1609.3" y2="1794.3" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1780.0" y1="1700.0" x2="1597.5" y2="1631.4" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1780.0" y1="1700.0" x2="1900.0" y2="1546.3" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1100.0" y1="1700.0" x2="1265.9" y2="1802.5" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1100.0" y1="1700.0" x2="1082.4" y2="1894.2" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1100.0" y1="1700.0" x2="918.4" y2="1771.0" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1100.0" y1="1700.0" x2="955.3" y2="1569.3" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1100.0" y1="1700.0" x2="1152.3" y2="1512.1" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="420.0" y1="1060.0" x2="395.5" y2="1233.3" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="420.0" y1="1060.0" x2="395.5" y2="886.7" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3820.0" y1="1060.0" x2="4011.9" y2="1152.4" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3820.0" y1="1060.0" x2="3867.4" y2="1267.7" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3820.0" y1="1060.0" x2="3687.2" y2="1226.5" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3820.0" y1="1060.0" x2="3607.0" y2="1060.0" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3820.0" y1="1060.0" x2="3687.2" y2="893.5" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3820.0" y1="1060.0" x2="3867.4" y2="852.3" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3820.0" y1="1060.0" x2="4011.9" y2="967.6" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3820.0" y1="2340.0" x2="3996.7" y2="2442.0" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3820.0" y1="2340.0" x2="3820.0" y2="2544.0" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3820.0" y1="2340.0" x2="3643.3" y2="2442.0" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3820.0" y1="2340.0" x2="3643.3" y2="2238.0" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3820.0" y1="2340.0" x2="3820.0" y2="2136.0" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="3820.0" y1="2340.0" x2="3996.7" y2="2238.0" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="1100.0" y1="420.0" x2="1440.0" y2="740.0" stroke="#222" stroke-width="1.2"/>
+<text x="1136.2" y="473.1" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">M</text>
+<line x1="1780.0" y1="1060.0" x2="1440.0" y2="740.0" stroke="#222" stroke-width="1.2"/>
+<text x="1743.8" y="1014.9" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">N</text>
+<line x1="1780.0" y1="420.0" x2="1440.0" y2="740.0" stroke="#222" stroke-width="1.2"/>
+<text x="1727.3" y="458.5" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">1</text>
+<line x1="1440.0" y1="740.0" x2="1440.0" y2="635.0" stroke="#7a8794" stroke-width="0.9"/>
+<line x1="2460.0" y1="2980.0" x2="2800.0" y2="2660.0" stroke="#222" stroke-width="1.2"/>
+<text x="2511.2" y="2950.9" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">1</text>
+<line x1="3142.1" y1="2342.2" x2="2802.1" y2="2662.2" stroke="#222" stroke-width="1"/>
+<line x1="3137.9" y1="2337.8" x2="2797.9" y2="2657.8" stroke="#222" stroke-width="1"/>
+<text x="3088.8" y="2377.1" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">N</text>
+<line x1="2460.0" y1="2980.0" x2="2120.0" y2="2660.0" stroke="#222" stroke-width="1.2"/>
+<text x="2423.8" y="2934.9" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">1</text>
+<line x1="1782.1" y1="2337.8" x2="2122.1" y2="2657.8" stroke="#222" stroke-width="1"/>
+<line x1="1777.9" y1="2342.2" x2="2117.9" y2="2662.2" stroke="#222" stroke-width="1"/>
+<text x="1816.2" y="2393.1" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">N</text>
+<line x1="3140.0" y1="2340.0" x2="2800.0" y2="2020.0" stroke="#222" stroke-width="1.2"/>
+<text x="3103.8" y="2294.9" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">1</text>
+<line x1="2462.1" y1="1697.8" x2="2802.1" y2="2017.8" stroke="#222" stroke-width="1"/>
+<line x1="2457.9" y1="1702.2" x2="2797.9" y2="2022.2" stroke="#222" stroke-width="1"/>
+<text x="2496.2" y="1753.1" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">N</text>
+<line x1="3140.0" y1="1700.0" x2="2800.0" y2="1700.0" stroke="#222" stroke-width="1.2"/>
+<text x="3050.0" y="1693.0" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">1</text>
+<line x1="2460.0" y1="1697.0" x2="2800.0" y2="1697.0" stroke="#222" stroke-width="1"/>
+<line x1="2460.0" y1="1703.0" x2="2800.0" y2="1703.0" stroke="#222" stroke-width="1"/>
+<text x="2550.0" y="1715.0" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">N</text>
+<line x1="2460.0" y1="1700.0" x2="2120.0" y2="2020.0" stroke="#222" stroke-width="1.2"/>
+<text x="2408.8" y="1737.1" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">N</text>
+<line x1="1780.0" y1="2340.0" x2="2120.0" y2="2020.0" stroke="#222" stroke-width="1.2"/>
+<text x="1831.2" y="2310.9" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">1</text>
+<line x1="2460.0" y1="1700.0" x2="2460.0" y2="1380.0" stroke="#222" stroke-width="1.2"/>
+<text x="2471.0" y="1658.0" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">1</text>
+<line x1="2463.0" y1="1060.0" x2="2463.0" y2="1380.0" stroke="#222" stroke-width="1"/>
+<line x1="2457.0" y1="1060.0" x2="2457.0" y2="1380.0" stroke="#222" stroke-width="1"/>
+<text x="2449.0" y="1110.0" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">N</text>
+<line x1="2460.0" y1="1060.0" x2="2460.0" y2="740.0" stroke="#222" stroke-width="1.2"/>
+<text x="2471.0" y="1018.0" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">1</text>
+<line x1="2463.0" y1="420.0" x2="2463.0" y2="740.0" stroke="#222" stroke-width="1"/>
+<line x1="2457.0" y1="420.0" x2="2457.0" y2="740.0" stroke="#222" stroke-width="1"/>
+<text x="2449.0" y="470.0" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">N</text>
+<line x1="2460.0" y1="1700.0" x2="2120.0" y2="1700.0" stroke="#222" stroke-width="1.2"/>
+<text x="2370.0" y="1693.0" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">1</text>
+<line x1="1780.0" y1="1697.0" x2="2120.0" y2="1697.0" stroke="#222" stroke-width="1"/>
+<line x1="1780.0" y1="1703.0" x2="2120.0" y2="1703.0" stroke="#222" stroke-width="1"/>
+<text x="1870.0" y="1715.0" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">N</text>
+<line x1="1780.0" y1="1060.0" x2="2120.0" y2="1060.0" stroke="#222" stroke-width="1.2"/>
+<text x="1870.0" y="1075.0" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">1</text>
+<line x1="2460.0" y1="1060.0" x2="2120.0" y2="1060.0" stroke="#222" stroke-width="1.2"/>
+<text x="2370.0" y="1053.0" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">N</text>
+<line x1="1780.0" y1="1060.0" x2="1440.0" y2="1380.0" stroke="#222" stroke-width="1.2"/>
+<text x="1728.8" y="1097.1" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">1</text>
+<line x1="1100.0" y1="1700.0" x2="1440.0" y2="1380.0" stroke="#222" stroke-width="1.2"/>
+<text x="1151.2" y="1670.9" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">N</text>
+<line x1="1780.0" y1="1060.0" x2="1780.0" y2="1380.0" stroke="#222" stroke-width="1.2"/>
+<text x="1769.0" y="1110.0" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">1</text>
+<line x1="1777.0" y1="1700.0" x2="1777.0" y2="1380.0" stroke="#222" stroke-width="1"/>
+<line x1="1783.0" y1="1700.0" x2="1783.0" y2="1380.0" stroke="#222" stroke-width="1"/>
+<text x="1791.0" y="1658.0" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">N</text>
+<line x1="1780.0" y1="1060.0" x2="1100.0" y2="1060.0" stroke="#222" stroke-width="1.2"/>
+<text x="1690.0" y="1053.0" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">1</text>
+<line x1="420.0" y1="1060.0" x2="1100.0" y2="1060.0" stroke="#222" stroke-width="1.2"/>
+<text x="510.0" y="1075.0" text-anchor="middle" font-size="13" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">N</text>
+<line x1="1100.0" y1="1721.0" x2="1100.0" y2="2056.0" stroke="#666" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="910.0" y="2056.0" width="380" height="46" fill="#fbfbf3" stroke="#666" stroke-dasharray="4,3"/>
+<text x="1100.0" y="2076.0" text-anchor="middle" font-size="11" font-family="Helvetica, Arial, sans-serif" fill="#333">R15 tercatat (polimorfik): entity_type + entity_id</text>
+<text x="1100.0" y="2092.0" text-anchor="middle" font-size="11" font-family="Helvetica, Arial, sans-serif" fill="#333">merujuk ke semua entitas, bukan foreign key</text>
+<ellipse cx="1928.1" cy="1186.9" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1928.1" y="1190.7" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">id</text>
+<line x1="1922.1" y1="1195.7" x2="1934.1" y2="1195.7" stroke="#111" stroke-width="1"/>
+<ellipse cx="1593.1" cy="1004.4" rx="38.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1593.1" y="1008.2" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">full_name</text>
+<ellipse cx="1766.4" cy="865.5" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1766.4" y="869.3" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">email</text>
+<ellipse cx="1855.3" cy="880.1" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1855.3" y="883.9" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">role</text>
+<ellipse cx="1928.1" cy="933.1" rx="38.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1928.1" y="936.9" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">is_active</text>
+<ellipse cx="1007.1" cy="568.3" rx="53.7" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1007.1" y="572.1" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">permission_key</text>
+<line x1="965.1" y1="577.1" x2="1049.1" y2="577.1" stroke="#111" stroke-width="1"/>
+<ellipse cx="1132.4" cy="248.0" rx="44.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1132.4" y="251.8" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">description</text>
+<ellipse cx="2648.1" cy="3059.0" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2648.1" y="3062.8" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">id</text>
+<line x1="2642.1" y1="3067.8" x2="2654.1" y2="3067.8" stroke="#111" stroke-width="1"/>
+<ellipse cx="2535.4" cy="3169.6" rx="41.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2535.4" y="3173.4" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">venue_name</text>
+<ellipse cx="2377.5" cy="3166.6" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2377.5" y="3170.4" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">address</text>
+<ellipse cx="2269.0" cy="3051.8" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2269.0" y="3055.6" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">city</text>
+<ellipse cx="2382.5" cy="2791.3" rx="44.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2382.5" y="2795.1" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">postal_code</text>
+<ellipse cx="2540.4" cy="2792.5" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2540.4" y="2796.3" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">notes</text>
+<ellipse cx="1605.0" cy="2340.0" rx="47.6" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1605.0" y="2343.8" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">stand_number</text>
+<line x1="1569.0" y1="2348.8" x2="1641.0" y2="2348.8" stroke="#111" stroke-width="1" stroke-dasharray="3,2"/>
+<ellipse cx="3429.7" cy="2389.8" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3429.7" y="2393.6" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">id</text>
+<line x1="3423.7" y1="2398.6" x2="3435.7" y2="2398.6" stroke="#111" stroke-width="1"/>
+<ellipse cx="3396.4" cy="2483.8" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3396.4" y="2487.6" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">slug</text>
+<line x1="3384.4" y1="2492.6" x2="3408.4" y2="2492.6" stroke="#111" stroke-width="1"/>
+<ellipse cx="3333.7" cy="2561.2" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3333.7" y="2565.0" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">name</text>
+<ellipse cx="3248.6" cy="2613.2" rx="44.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3248.6" y="2617.0" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">description</text>
+<ellipse cx="3151.1" cy="2633.8" rx="41.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3151.1" y="2637.6" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">start_date</text>
+<ellipse cx="3052.3" cy="2620.6" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3052.3" y="2624.4" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">end_date</text>
+<ellipse cx="2849.7" cy="2386.6" rx="50.6" ry="23.5" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2849.7" y="2383.9" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">registration_</text>
+<text x="2849.7" y="2396.9" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">deadline</text>
+<ellipse cx="2850.8" cy="2286.9" rx="41.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2850.8" y="2290.7" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">loading_at</text>
+<ellipse cx="3052.3" cy="2059.4" rx="37.0" ry="23.5" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3052.3" y="2056.7" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">address_</text>
+<text x="3052.3" y="2069.7" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">override</text>
+<ellipse cx="3151.1" cy="2046.2" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3151.1" y="2050.0" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">category</text>
+<ellipse cx="3248.6" cy="2066.8" rx="47.6" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3248.6" y="2070.6" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">event_status</text>
+<ellipse cx="3333.7" cy="2118.8" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3333.7" y="2122.6" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">quota</text>
+<ellipse cx="3396.4" cy="2196.2" rx="44.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3396.4" y="2200.0" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">cover_image</text>
+<ellipse cx="3429.7" cy="2290.2" rx="44.5" ry="23.5" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2" stroke-dasharray="5,3"/>
+<text x="3429.7" y="2287.5" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">registered_</text>
+<text x="3429.7" y="2300.5" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">count</text>
+<ellipse cx="3360.9" cy="1767.4" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3360.9" y="1771.2" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">id</text>
+<line x1="3354.9" y1="1776.2" x2="3366.9" y2="1776.2" stroke="#111" stroke-width="1"/>
+<ellipse cx="3285.6" cy="1879.3" rx="50.6" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3285.6" y="1883.1" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">business_name</text>
+<ellipse cx="3160.7" cy="1930.1" rx="53.7" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3160.7" y="1933.9" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">contact_person</text>
+<ellipse cx="3028.7" cy="1902.4" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3028.7" y="1906.2" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">email</text>
+<ellipse cx="2934.6" cy="1805.7" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2934.6" y="1809.5" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">phone</text>
+<ellipse cx="3028.7" cy="1497.6" rx="38.5" ry="23.5" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3028.7" y="1494.9" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">business_</text>
+<text x="3028.7" y="1507.9" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">category</text>
+<ellipse cx="3160.7" cy="1469.9" rx="44.5" ry="23.5" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3160.7" y="1467.2" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">business_</text>
+<text x="3160.7" y="1480.2" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">description</text>
+<ellipse cx="3285.6" cy="1520.7" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3285.6" y="1524.5" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">address</text>
+<ellipse cx="3360.9" cy="1632.6" rx="50.6" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3360.9" y="1636.4" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">tenant_status</text>
+<ellipse cx="2533.0" cy="2005.4" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2533.0" y="2009.2" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">id</text>
+<line x1="2527.0" y1="2014.2" x2="2539.0" y2="2014.2" stroke="#111" stroke-width="1"/>
+<ellipse cx="2470.6" cy="2097.9" rx="50.6" ry="23.5" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2470.6" y="2095.2" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">registration_</text>
+<text x="2470.6" y="2108.2" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">code</text>
+<line x1="2431.6" y1="2113.2" x2="2509.6" y2="2113.2" stroke="#111" stroke-width="1"/>
+<ellipse cx="2403.4" cy="2008.8" rx="44.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2403.4" y="2012.6" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">tenant_type</text>
+<ellipse cx="2308.9" cy="2068.2" rx="50.6" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2308.9" y="2072.0" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">contact_email</text>
+<ellipse cx="2206.3" cy="1515.0" rx="47.6" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2206.3" y="1518.8" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">payment_plan</text>
+<ellipse cx="2193.8" cy="1404.1" rx="44.5" ry="23.5" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2193.8" y="1401.4" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">agreed_fee_</text>
+<text x="2193.8" y="1414.4" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">amount</text>
+<ellipse cx="2302.7" cy="1428.2" rx="53.7" ry="23.5" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2302.7" y="1425.5" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">agreed_down_</text>
+<text x="2302.7" y="1438.5" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">payment_amount</text>
+<ellipse cx="2336.1" cy="1321.8" rx="50.6" ry="23.5" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2336.1" y="1319.1" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">registration_</text>
+<text x="2336.1" y="1332.1" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">status</text>
+<ellipse cx="2703.5" cy="1501.7" rx="50.6" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2" stroke-dasharray="5,3"/>
+<text x="2703.5" y="1505.5" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">verified_paid</text>
+<ellipse cx="2813.9" cy="1517.8" rx="47.6" ry="23.5" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2" stroke-dasharray="5,3"/>
+<text x="2813.9" y="1515.1" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">outstanding_</text>
+<text x="2813.9" y="1528.1" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">balance</text>
+<ellipse cx="2667.0" cy="1110.3" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2667.0" y="1114.1" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">id</text>
+<line x1="2661.0" y1="1119.1" x2="2673.0" y2="1119.1" stroke="#111" stroke-width="1"/>
+<ellipse cx="2620.7" cy="1199.8" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2620.7" y="1203.6" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">amount</text>
+<ellipse cx="2336.6" cy="1233.6" rx="53.7" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2336.6" y="1237.4" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">payment_method</text>
+<ellipse cx="2270.6" cy="962.5" rx="53.7" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2270.6" y="966.3" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">payment_status</text>
+<ellipse cx="2336.6" cy="886.4" rx="53.7" ry="23.5" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2336.6" y="883.7" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">payment_proof_</text>
+<text x="2336.6" y="896.7" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">path</text>
+<ellipse cx="2620.7" cy="920.2" rx="44.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2620.7" y="924.0" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">verified_at</text>
+<ellipse cx="2667.0" cy="1009.7" rx="41.5" ry="23.5" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2667.0" y="1007.0" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">rejection_</text>
+<text x="2667.0" y="1020.0" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">reason</text>
+<ellipse cx="2606.8" cy="534.2" rx="41.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2606.8" y="538.0" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">created_at</text>
+<line x1="2576.8" y1="543.0" x2="2636.8" y2="543.0" stroke="#111" stroke-width="1" stroke-dasharray="3,2"/>
+<ellipse cx="2276.5" cy="450.2" rx="44.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2276.5" y="454.0" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">from_status</text>
+<ellipse cx="2385.5" cy="249.6" rx="38.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2385.5" y="253.4" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">to_status</text>
+<ellipse cx="2606.8" cy="305.8" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2606.8" y="309.6" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">reason</text>
+<ellipse cx="1900.0" cy="1853.7" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1900.0" y="1857.5" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">id</text>
+<line x1="1894.0" y1="1862.5" x2="1906.0" y2="1862.5" stroke="#111" stroke-width="1"/>
+<ellipse cx="1741.0" cy="1891.1" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1741.0" y="1894.9" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">amount</text>
+<ellipse cx="1609.3" cy="1794.3" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1609.3" y="1798.1" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">reason</text>
+<ellipse cx="1597.5" cy="1631.4" rx="44.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1597.5" y="1635.2" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">refunded_at</text>
+<ellipse cx="1900.0" cy="1546.3" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1900.0" y="1550.1" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">notes</text>
+<ellipse cx="1265.9" cy="1802.5" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1265.9" y="1806.3" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">id</text>
+<line x1="1259.9" y1="1811.3" x2="1271.9" y2="1811.3" stroke="#111" stroke-width="1"/>
+<ellipse cx="1082.4" cy="1894.2" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1082.4" y="1898.0" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">action</text>
+<ellipse cx="918.4" cy="1771.0" rx="44.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="918.4" y="1774.8" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">entity_type</text>
+<ellipse cx="955.3" cy="1569.3" rx="38.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="955.3" y="1573.1" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">entity_id</text>
+<ellipse cx="1152.3" cy="1512.1" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1152.3" y="1515.9" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">details</text>
+<ellipse cx="395.5" cy="1233.3" rx="44.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="395.5" y="1237.1" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">content_key</text>
+<line x1="362.5" y1="1242.1" x2="428.5" y2="1242.1" stroke="#111" stroke-width="1"/>
+<ellipse cx="395.5" cy="886.7" rx="50.6" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="395.5" y="890.5" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">content_value</text>
+<ellipse cx="4011.9" cy="1152.4" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="4011.9" y="1156.2" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">id</text>
+<line x1="4005.9" y1="1161.2" x2="4017.9" y2="1161.2" stroke="#111" stroke-width="1"/>
+<ellipse cx="3867.4" cy="1267.7" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3867.4" y="1271.5" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">name</text>
+<ellipse cx="3687.2" cy="1226.5" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3687.2" y="1230.3" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">email</text>
+<ellipse cx="3607.0" cy="1060.0" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3607.0" y="1063.8" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">phone</text>
+<ellipse cx="3687.2" cy="893.5" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3687.2" y="897.3" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">subject</text>
+<ellipse cx="3867.4" cy="852.3" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3867.4" y="856.1" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">message</text>
+<ellipse cx="4011.9" cy="967.6" rx="53.7" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="4011.9" y="971.4" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">inquiry_status</text>
+<ellipse cx="3996.7" cy="2442.0" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3996.7" y="2445.8" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">id</text>
+<line x1="3990.7" y1="2450.8" x2="4002.7" y2="2450.8" stroke="#111" stroke-width="1"/>
+<ellipse cx="3820.0" cy="2544.0" rx="37.0" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3820.0" y="2547.8" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">title</text>
+<ellipse cx="3643.3" cy="2442.0" rx="44.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3643.3" y="2445.8" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">description</text>
+<ellipse cx="3643.3" cy="2238.0" rx="41.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3643.3" y="2241.8" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">event_date</text>
+<ellipse cx="3820.0" cy="2136.0" rx="44.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3820.0" y="2139.8" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">cover_image</text>
+<ellipse cx="3996.7" cy="2238.0" rx="47.6" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="3996.7" y="2241.8" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">is_published</text>
+<ellipse cx="1440.0" cy="635.0" rx="41.5" ry="17.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1440.0" y="638.8" text-anchor="middle" font-size="10.5" font-family="Helvetica, Arial, sans-serif" fill="#111">created_at</text>
+<rect x="1716.0" y="1039.0" width="128.0" height="42.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.6"/>
+<text x="1780.0" y="1064.5" text-anchor="middle" font-size="12.5" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#1f3b57">ADMIN</text>
+<rect x="1036.0" y="399.0" width="128.0" height="42.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.6"/>
+<text x="1100.0" y="424.5" text-anchor="middle" font-size="12.5" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#1f3b57">PERMISSION</text>
+<rect x="1705.0" y="398.0" width="150.0" height="44.0" fill="#f4f7fb" stroke="#1f3b57" stroke-width="1.5" stroke-dasharray="5,3"/>
+<text x="1780.0" y="424.0" text-anchor="middle" font-size="12" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#1f3b57">ADMIN (pemberi)</text>
+<rect x="2396.0" y="2959.0" width="128.0" height="42.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.6"/>
+<text x="2460.0" y="2984.5" text-anchor="middle" font-size="12.5" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#1f3b57">VENUE</text>
+<rect x="1716.0" y="2319.0" width="128.0" height="42.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.6"/>
+<rect x="1720.0" y="2323.0" width="120.0" height="34.0" fill="none" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="1780.0" y="2344.5" text-anchor="middle" font-size="12.5" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#1f3b57">STAND</text>
+<rect x="3076.0" y="2319.0" width="128.0" height="42.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.6"/>
+<text x="3140.0" y="2344.5" text-anchor="middle" font-size="12.5" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#1f3b57">EVENT</text>
+<rect x="3076.0" y="1679.0" width="128.0" height="42.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.6"/>
+<text x="3140.0" y="1704.5" text-anchor="middle" font-size="12.5" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#1f3b57">TENANT</text>
+<rect x="2396.0" y="1679.0" width="128.0" height="42.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.6"/>
+<text x="2460.0" y="1704.5" text-anchor="middle" font-size="12.5" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#1f3b57">REGISTRATION</text>
+<rect x="2396.0" y="1039.0" width="128.0" height="42.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.6"/>
+<text x="2460.0" y="1064.5" text-anchor="middle" font-size="12.5" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#1f3b57">PAYMENT</text>
+<rect x="2396.0" y="399.0" width="128.0" height="42.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.6"/>
+<rect x="2400.0" y="403.0" width="120.0" height="34.0" fill="none" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="2460.0" y="424.5" text-anchor="middle" font-size="12.5" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#1f3b57">PAYMENT HISTORY</text>
+<rect x="1716.0" y="1679.0" width="128.0" height="42.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.6"/>
+<text x="1780.0" y="1704.5" text-anchor="middle" font-size="12.5" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#1f3b57">REFUND</text>
+<rect x="1036.0" y="1679.0" width="128.0" height="42.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.6"/>
+<text x="1100.0" y="1704.5" text-anchor="middle" font-size="12.5" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#1f3b57">ACTIVITY LOG</text>
+<rect x="356.0" y="1039.0" width="128.0" height="42.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.6"/>
+<text x="420.0" y="1064.5" text-anchor="middle" font-size="12.5" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#1f3b57">CONTENT</text>
+<rect x="3756.0" y="1039.0" width="128.0" height="42.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.6"/>
+<text x="3820.0" y="1064.5" text-anchor="middle" font-size="12.5" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#1f3b57">INQUIRY</text>
+<rect x="3756.0" y="2319.0" width="128.0" height="42.0" fill="#ffffff" stroke="#1f3b57" stroke-width="1.6"/>
+<text x="3820.0" y="2344.5" text-anchor="middle" font-size="12.5" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#1f3b57">PORTFOLIO</text>
+<polygon points="1440.0,710.0 1506.0,740.0 1440.0,770.0 1374.0,740.0" fill="#ffffff" stroke="#8a1c1c" stroke-width="1.5"/>
+<text x="1440.0" y="744.0" text-anchor="middle" font-size="11" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">memberikan</text>
+<polygon points="2800.0,2630.0 2871.8,2660.0 2800.0,2690.0 2728.2,2660.0" fill="#ffffff" stroke="#8a1c1c" stroke-width="1.5"/>
+<text x="2800.0" y="2664.0" text-anchor="middle" font-size="11" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">menyelenggarakan</text>
+<polygon points="2120.0,2630.0 2186.0,2660.0 2120.0,2690.0 2054.0,2660.0" fill="#ffffff" stroke="#8a1c1c" stroke-width="1.5"/>
+<polygon points="2120.0,2624.0 2192.0,2660.0 2120.0,2696.0 2048.0,2660.0" fill="none" stroke="#8a1c1c" stroke-width="1.2"/>
+<text x="2120.0" y="2664.0" text-anchor="middle" font-size="11" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">memiliki</text>
+<polygon points="2800.0,1990.0 2866.0,2020.0 2800.0,2050.0 2734.0,2020.0" fill="#ffffff" stroke="#8a1c1c" stroke-width="1.5"/>
+<text x="2800.0" y="2024.0" text-anchor="middle" font-size="11" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">menerima</text>
+<polygon points="2800.0,1670.0 2866.0,1700.0 2800.0,1730.0 2734.0,1700.0" fill="#ffffff" stroke="#8a1c1c" stroke-width="1.5"/>
+<text x="2800.0" y="1704.0" text-anchor="middle" font-size="11" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">melakukan</text>
+<polygon points="2120.0,1990.0 2186.0,2020.0 2120.0,2050.0 2054.0,2020.0" fill="#ffffff" stroke="#8a1c1c" stroke-width="1.5"/>
+<text x="2120.0" y="2024.0" text-anchor="middle" font-size="11" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">dialokasikan</text>
+<polygon points="2460.0,1350.0 2526.0,1380.0 2460.0,1410.0 2394.0,1380.0" fill="#ffffff" stroke="#8a1c1c" stroke-width="1.5"/>
+<text x="2460.0" y="1384.0" text-anchor="middle" font-size="11" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">dibayar</text>
+<polygon points="2460.0,710.0 2526.0,740.0 2460.0,770.0 2394.0,740.0" fill="#ffffff" stroke="#8a1c1c" stroke-width="1.5"/>
+<polygon points="2460.0,704.0 2532.0,740.0 2460.0,776.0 2388.0,740.0" fill="none" stroke="#8a1c1c" stroke-width="1.2"/>
+<text x="2460.0" y="744.0" text-anchor="middle" font-size="11" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">mencatat</text>
+<polygon points="2120.0,1670.0 2186.0,1700.0 2120.0,1730.0 2054.0,1700.0" fill="#ffffff" stroke="#8a1c1c" stroke-width="1.5"/>
+<text x="2120.0" y="1704.0" text-anchor="middle" font-size="11" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">dikembalikan</text>
+<polygon points="2120.0,1030.0 2186.0,1060.0 2120.0,1090.0 2054.0,1060.0" fill="#ffffff" stroke="#8a1c1c" stroke-width="1.5"/>
+<text x="2120.0" y="1064.0" text-anchor="middle" font-size="11" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">memverifikasi</text>
+<polygon points="1440.0,1350.0 1506.0,1380.0 1440.0,1410.0 1374.0,1380.0" fill="#ffffff" stroke="#8a1c1c" stroke-width="1.5"/>
+<text x="1440.0" y="1384.0" text-anchor="middle" font-size="11" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">melakukan</text>
+<polygon points="1780.0,1350.0 1848.8,1380.0 1780.0,1410.0 1711.2,1380.0" fill="#ffffff" stroke="#8a1c1c" stroke-width="1.5"/>
+<text x="1780.0" y="1384.0" text-anchor="middle" font-size="11" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">mencatat refund</text>
+<polygon points="1100.0,1030.0 1166.0,1060.0 1100.0,1090.0 1034.0,1060.0" fill="#ffffff" stroke="#8a1c1c" stroke-width="1.5"/>
+<text x="1100.0" y="1064.0" text-anchor="middle" font-size="11" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#8a1c1c">memperbarui</text>
+</g>
+<g>
+<rect x="36" y="110" width="360" height="470" fill="#fafafa" stroke="#999" rx="6"/>
+<text x="50" y="136" font-size="14" font-weight="bold" font-family="Helvetica, Arial, sans-serif" fill="#111">Legenda notasi Chen</text>
+<rect x="54" y="154" width="84" height="24" fill="#fff" stroke="#1f3b57" stroke-width="1.6"/>
+<text x="156" y="170" font-size="11" font-family="Helvetica, Arial, sans-serif" fill="#222">Entitas kuat</text>
+<rect x="54" y="190" width="84" height="24" fill="#fff" stroke="#1f3b57" stroke-width="1.6"/><rect x="58" y="194" width="76" height="16" fill="none" stroke="#1f3b57" stroke-width="1.2"/>
+<text x="156" y="206" font-size="11" font-family="Helvetica, Arial, sans-serif" fill="#222">Entitas lemah</text>
+<polygon points="96,224 134,238 96,252 58,238" fill="#fff" stroke="#8a1c1c" stroke-width="1.5"/>
+<text x="156" y="242" font-size="11" font-family="Helvetica, Arial, sans-serif" fill="#222">Relasi</text>
+<polygon points="96,256 140,274 96,292 52,274" fill="none" stroke="#8a1c1c" stroke-width="1.2"/><polygon points="96,260 134,274 96,288 58,274" fill="#fff" stroke="#8a1c1c" stroke-width="1.5"/>
+<text x="156" y="278" font-size="11" font-family="Helvetica, Arial, sans-serif" fill="#222">Relasi identifikasi</text>
+<ellipse cx="96" cy="310" rx="40" ry="14" fill="#fff" stroke="#1f3b57" stroke-width="1.2"/><text x="96" y="314" text-anchor="middle" font-size="10" font-family="Helvetica, Arial, sans-serif">atribut</text>
+<text x="156" y="314" font-size="11" font-family="Helvetica, Arial, sans-serif" fill="#222">Atribut biasa</text>
+<ellipse cx="96" cy="346" rx="40" ry="14" fill="#fff" stroke="#1f3b57" stroke-width="1.2"/><line x1="66" y1="354" x2="126" y2="354" stroke="#111"/>
+<text x="156" y="350" font-size="11" font-family="Helvetica, Arial, sans-serif" fill="#222">Atribut kunci (garis bawah)</text>
+<ellipse cx="96" cy="382" rx="40" ry="14" fill="#fff" stroke="#1f3b57" stroke-width="1.2" stroke-dasharray="5,3"/>
+<text x="156" y="386" font-size="11" font-family="Helvetica, Arial, sans-serif" fill="#222">Atribut turunan (dihitung)</text>
+<ellipse cx="96" cy="418" rx="40" ry="14" fill="#fff" stroke="#1f3b57" stroke-width="1.2"/><line x1="66" y1="426" x2="126" y2="426" stroke="#111" stroke-dasharray="3,2"/>
+<text x="156" y="422" font-size="11" font-family="Helvetica, Arial, sans-serif" fill="#222">Kunci parsial (entitas lemah)</text>
+<line x1="52" y1="451" x2="140" y2="451" stroke="#222"/><line x1="52" y1="457" x2="140" y2="457" stroke="#222"/>
+<text x="156" y="458" font-size="11" font-family="Helvetica, Arial, sans-serif" fill="#222">Partisipasi total (wajib)</text>
+<line x1="52" y1="490" x2="140" y2="490" stroke="#222"/>
+<text x="156" y="494" font-size="11" font-family="Helvetica, Arial, sans-serif" fill="#222">Partisipasi parsial (opsional)</text>
+<text x="96" y="531" text-anchor="middle" font-size="14" font-weight="bold" fill="#8a1c1c" font-family="Helvetica, Arial, sans-serif">1 · N · M</text>
+<text x="156" y="530" font-size="11" font-family="Helvetica, Arial, sans-serif" fill="#222">Kardinalitas</text>
+<text x="50" y="570" font-size="10" font-family="Helvetica, Arial, sans-serif" fill="#444">Catatan: created_at dan updated_at</text>
+<text x="50" y="584" font-size="10" font-family="Helvetica, Arial, sans-serif" fill="#444">dihilangkan dari diagram (ada di semua entitas).</text>
+</g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozN2JmYTA3ZS0yMzEyLTQ2N2MtOGMzNC04NDRhYzJmZjMyODkAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaGcWaYAtUUwL8T7cub+Lxq0AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmZjhlZDc1MC02ZTllLTQyYmYtOTQ0Ny1mOGZlNmI1NGYxNWNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoZSliWQ/C4+YvmI9QdS0CyQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggzdU1rav7mX+VrtrkILgueHs/CNIFpKihfTB2pV+v38CkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaM0+bxFbtQfX9k3LC1Wy4rAAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIJ1C2/Y122iHYjhcW+mutWS2rLz3VtfRxqjICA9lnH38ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GceQZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjM3YmZhMDdlLTIzMTItNDY3Yy04YzM0LTg0NGFjMmZmMzI4OS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmI0NzJhMWY3LWNiNTQtNDBkOC1hYmExLWE1MDZjNWQ1ZWIxYnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDN1TWtq/uZf5Wu2uQguC54ez8I0gWkqKF9MHalX6/fwKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggR5ZtadcOd0D+0P53EkUdGmYwjUbNyB4W7yx1RRgIeU6iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggaU5WtN1vLiNecFNJ9zXQMx4vKcaGX5pLulX+OSoHLLB0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQOF2Nr26fYBIIGr+eFVU7SX72AHLO3QQX+08t7d2HXruLZyzZtGD9AH0qzRvR0dSbiNjZGFopEai/SrgnOx9Ues=</c2pa:manifest></metadata></svg>
