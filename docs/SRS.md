@@ -8,9 +8,9 @@ Informasi Dokumen| Keterangan
 Nama Sistem| MG’S Event Organizer — Company Profile & Event Management System
 Nama Perusahaan| MG’S Event Organizer
 Identitas Brand| Majestic Grande (sesuai logo terlampir)
-Versi Dokumen| 1.2.9
+Versi Dokumen| 1.3.0
 Status| Revised Draft
-Tanggal Pembaruan| 25 Desember 2026
+Tanggal Pembaruan| 29 Desember 2026
 Standar Acuan| IEEE 29148-inspired SRS structure
 Database| PostgreSQL
 Backend Platform| Supabase
@@ -848,6 +848,12 @@ Permission| Deskripsi
 "admin.manage"| Mengelola akun admin
 "permission.manage"| Mengelola permission
 "audit.read"| Membaca audit log
+"payment.record"| Mencatat pembayaran dan bukti (disetujui, bagian 19 butir 35)
+"payment.refund"| Mencatat refund manual (disetujui, bagian 19 butir 35)
+"registration.create"| Membuat pendaftaran manual oleh admin (disetujui, bagian 19 butir 35)
+"registration.cancel"| Membatalkan pendaftaran (disetujui, bagian 19 butir 35)
+"venue.manage"| Mengelola data venue (disetujui, bagian 19 butir 35)
+"stand.manage"| Mengelola stand per venue (disetujui, bagian 19 butir 35)
 
 7.3 Authorization Rules
 
@@ -860,7 +866,7 @@ Permission| Deskripsi
 7. Menyembunyikan tombol pada frontend bukan mekanisme keamanan yang memadai.
 8. Setiap perubahan permission harus dicatat.
 9. Permission admin.manage dan permission.manage hanya dimiliki dan diberikan oleh Super Admin (keputusan owner, bagian 19 butir 23).
-10. Basic Admin hanya dapat memberikan permission yang dimilikinya sendiri. Pembatasan ini wajib ditegakkan di database.
+10. Basic Admin tidak dapat memberikan atau mencabut permission. Pemberian dan pencabutan permission hanya dilakukan oleh Super Admin. Pembatasan ini wajib ditegakkan di database (bagian 19 butir 31).
 11. Akun Basic Admin yang dinonaktifkan kehilangan akses segera, termasuk sesi yang sedang aktif.
 
 7.4 Example Permission Assignment
@@ -1210,6 +1216,8 @@ registration_status: submitted, awaiting_payment, confirmed, rejected, cancelled
 
 - Seluruh event berbayar. Pendaftaran masuk ke awaiting_payment setelah data pendaftaran diterima; menjadi confirmed setelah pembayaran diverifikasi.
 - Status tampilan web "menunggu verifikasi" untuk pendaftaran yang stand-nya ditahan dipetakan ke registration_status = awaiting_payment (lihat bagian 19 butir 13).
+
+Transisi registration_status yang disetujui (bagian 19 butir 34): submitted ke awaiting_payment, submitted ke rejected, submitted ke cancelled, awaiting_payment ke confirmed, awaiting_payment ke rejected, awaiting_payment ke cancelled, dan confirmed ke cancelled. Status rejected dan cancelled merupakan status akhir. Transisi di luar daftar ini ditolak oleh database.
 
 payment_status: pending, submitted, verified, rejected.
 
@@ -1707,7 +1715,7 @@ Node.js 18 sudah end-of-life| Tidak ada patch keamanan dari upstream| Pencatatan
 
 19. DECISION LOG AND PENDING CONFIRMATION
 
-Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item 10, 11, 12, 13, 15, 18, 20, 22, 23, 24, 26, 27, dan 28 diperbarui pada 25 Desember 2026.
+Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item 10, 11, 12, 13, 15, 18, 20, 22, 23, 24, 26, 27, dan 28 diperbarui pada 25 Desember 2026. Item 10, 31, 34, 35, dan 29 sampai 38 diperbarui atau ditambahkan pada 29 Desember 2026.
 
 1. **Dikonfirmasi** — Nama resmi perusahaan untuk kebutuhan administratif adalah MG’S Event Organizer.
 2. **Dikonfirmasi** — Majestic Grande merupakan kepanjangan resmi MG’S.
@@ -1737,6 +1745,17 @@ Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item 10
 26. **Dikonfirmasi** (rekomendasi analis berdasarkan data SRS) — Pendaftar adalah tenant (perusahaan/perorangan). Formulir web tetap dengan field umum: nama penanggung jawab, nomor kontak (WhatsApp), email, nama usaha, kategori usaha (enum sesuai bagian 13.2: fashion, food & beverage, multi product, beauty, accessories, handmade), dan deskripsi usaha singkat. Tambahan untuk perusahaan: alamat usaha. Tambahan untuk perorangan: alamat domisili. Formulir tidak meminta NIK, tidak meminta NPWP tenant, dan tidak memiliki unggahan file; bukti produk dikirim melalui WhatsApp saat verifikasi lalu diunggah admin ke dashboard. Tenant perusahaan menggunakan NPWP Robert (co-owner), dikonfirmasi owner.
 27. **Dikonfirmasi** — Node.js tetap 18.20.8 (keputusan owner, 25 Desember 2026) karena perangkat pengembangan macOS Catalina 10.15.8 hanya mendukung hingga versi tersebut. Risiko Node.js 18 end-of-life tetap dicatat (18.3). Upgrade hanya dievaluasi ulang jika perangkat pengembangan berubah (16.7).
 28. **Dikonfirmasi** — Pengujian E2E lintas browser (Chromium, Edge, Firefox, Safari) dijalankan di CI, tidak di perangkat pengembangan macOS Catalina (16.7). Konfigurasi runner CI dan pemenuhan pengujian Safari masih perlu ditetapkan.
+
+29. **Dikonfirmasi owner (29 Desember 2026)** - Pembatalan otomatis H-7 mensyaratkan pelunasan penuh berdasarkan total tagihan yang disepakati. DP saja tidak memenuhi syarat. Pemeriksaan dilakukan pada tanggal H-7 sesuai zona WIB (BR-TEN-CAN-01).
+30. **Dikonfirmasi owner (29 Desember 2026)** - Pembatasan email unik per event bersifat literal dan berlaku juga untuk registrasi yang sudah dibatalkan (FR-REG-006). Tenant yang dibatalkan tidak dapat mendaftar ulang dengan email yang sama pada event yang sama.
+31. **Dikonfirmasi owner (29 Desember 2026)** - Hanya Super Admin yang dapat memberikan atau mencabut permission. Basic Admin tidak memiliki jalur pemberian permission. Revisi bagian 7.3 butir 10 mengikuti keputusan ini.
+32. **Dikonfirmasi owner (29 Desember 2026)** - Tenant merupakan data master usaha. Tenant dapat dipakai ulang untuk beberapa registrasi berdasarkan email.
+33. **Dikonfirmasi owner (29 Desember 2026)** - Kedua daftar venue dinyatakan valid: venue dari memori proyek (Wisma Kodel September dan Menara Duta) dan venue dari bagian 13 (Gedung Lina, Gedung Pertamina (Wisma Tugu), dan Gedung Graha Arda). Nama, alamat, dan kota untuk venue yang belum memiliki alamat resmi harus dilengkapi sebelum data awal dimasukkan.
+34. **Dikonfirmasi owner (29 Desember 2026)** - Usulan transisi registration_status pada bagian 8.6 disetujui sebagaimana tertulis di bagian 8.6.
+35. **Dikonfirmasi owner (29 Desember 2026)** - Enam permission usulan disetujui: payment.record, payment.refund, registration.create, registration.cancel, venue.manage, dan stand.manage. Permission ini ditambahkan pada bagian 7.2.
+36. **Dikonfirmasi owner (29 Desember 2026)** - Tanggal loading boleh sama dengan tanggal mulai event.
+37. **Dikonfirmasi owner (29 Desember 2026)** - Kode registrasi terdiri dari awalan MGS- dan 10 karakter huruf kapital atau angka.
+38. **Terbuka** - Jendela pembatalan oleh tenant yang tepat pada H-7 belum ditetapkan. Keputusan ini belum boleh diimplementasikan sebagai aturan permanen (lihat BR-TEN-CAN-02 dan 03).
 
 Keputusan yang belum dikonfirmasi tidak boleh diimplementasikan sebagai aturan bisnis permanen.
 
@@ -1791,6 +1810,7 @@ Version| Date| Description
 1.2.7| 24 December 2026| Konfirmasi pilihan skema pembayaran per tenant: DP lalu pelunasan atau lunas sekaligus; nominal DP dan tenggat pembayaran masih menunggu konfirmasi
 1.2.8| 24 December 2026| Konfirmasi nominal DP dinegosiasikan per tenant bersama total biaya; tenggat pembayaran dan presisi nominal masih terbuka
 1.2.9| 25 December 2026| Keputusan owner: alamat event (22), pemberi admin.manage dan permission.manage (23), Super Admin ALL ACCESS dan pengelolaan konten web (7.1, 7.3), formulir tanpa unggahan tenant dan bukti produk via WhatsApp (26), Node.js 18.20.8 (27), E2E di CI (28), timestamptz dan tampilan WIB (20), stand terkunci saat pembayaran terverifikasi dengan penahanan menunggu verifikasi (13); bootstrap Super Admin (24) via migration SQL dengan role diset manual, penahanan stand sampai H-7, nomor stand unik per gedung dan dapat dipakai ulang per event (13), tenggat pembayaran H-7 (10), definisi loading (11), reopen closed ke published (15), anti-spam Turnstile dan rate limit (18), desimal NUMERIC(14,2) (10), pengganti via WA (11), formulir tetap tanpa NIK/NPWP/unggahan dengan NPWP Robert untuk perusahaan (12, 26), reopen via event.update (15)
+1.3.0| 29 December 2026| Keputusan owner atas pertanyaan terbuka (bagian 19 butir 29 sampai 38): pelunasan penuh untuk pembatalan H-7 (29), email unik literal termasuk batal (30), hanya Super Admin memberi permission (31), tenant master dipakai ulang per email (32), kedua daftar venue valid (33), transisi registrasi disetujui (34), enam permission usulan disetujui (35), loading boleh sama dengan tanggal mulai (36), format kode registrasi 10 karakter (37), jendela pembatalan tenant tepat H-7 belum ditetapkan (38)
 
 Appendix C — Technical Baseline
 
