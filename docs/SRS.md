@@ -1756,6 +1756,9 @@ Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item 10
 36. **Dikonfirmasi owner (29 Desember 2026)** - Tanggal loading boleh sama dengan tanggal mulai event.
 37. **Dikonfirmasi owner (29 Desember 2026)** - Kode registrasi terdiri dari awalan MGS- dan 10 karakter huruf kapital atau angka.
 38. **Terbuka** - Jendela pembatalan oleh tenant yang tepat pada H-7 belum ditetapkan. Keputusan ini belum boleh diimplementasikan sebagai aturan permanen (lihat BR-TEN-CAN-02 dan 03).
+39. **Dikonfirmasi owner (29 Desember 2026)** - Jadwal pemeriksaan pembatalan otomatis H-7 dijalankan pukul 00:00 WIB. Keputusan ini menggantikan jadwal 08:00 WIB pada migrasi awal.
+40. **Dikonfirmasi owner (29 Desember 2026)** - Registrasi tanpa nilai tagihan (agreed_fee_amount kosong) tidak dibatalkan otomatis. Registrasi tersebut dilewati dan dicatat ke activity log dengan alasan nilai tagihan belum tercatat (rekomendasi analis, disetujui owner).
+41. **Dikonfirmasi owner (29 Desember 2026)** - Bukti pembayaran dan bukti produk dapat diunggah oleh semua admin aktif, yaitu super admin dan basic admin, tanpa syarat permission tambahan.
 
 Keputusan yang belum dikonfirmasi tidak boleh diimplementasikan sebagai aturan bisnis permanen.
 
@@ -1810,7 +1813,7 @@ Version| Date| Description
 1.2.7| 24 December 2026| Konfirmasi pilihan skema pembayaran per tenant: DP lalu pelunasan atau lunas sekaligus; nominal DP dan tenggat pembayaran masih menunggu konfirmasi
 1.2.8| 24 December 2026| Konfirmasi nominal DP dinegosiasikan per tenant bersama total biaya; tenggat pembayaran dan presisi nominal masih terbuka
 1.2.9| 25 December 2026| Keputusan owner: alamat event (22), pemberi admin.manage dan permission.manage (23), Super Admin ALL ACCESS dan pengelolaan konten web (7.1, 7.3), formulir tanpa unggahan tenant dan bukti produk via WhatsApp (26), Node.js 18.20.8 (27), E2E di CI (28), timestamptz dan tampilan WIB (20), stand terkunci saat pembayaran terverifikasi dengan penahanan menunggu verifikasi (13); bootstrap Super Admin (24) via migration SQL dengan role diset manual, penahanan stand sampai H-7, nomor stand unik per gedung dan dapat dipakai ulang per event (13), tenggat pembayaran H-7 (10), definisi loading (11), reopen closed ke published (15), anti-spam Turnstile dan rate limit (18), desimal NUMERIC(14,2) (10), pengganti via WA (11), formulir tetap tanpa NIK/NPWP/unggahan dengan NPWP Robert untuk perusahaan (12, 26), reopen via event.update (15)
-1.3.0| 29 December 2026| Keputusan owner atas pertanyaan terbuka (bagian 19 butir 29 sampai 38): pelunasan penuh untuk pembatalan H-7 (29), email unik literal termasuk batal (30), hanya Super Admin memberi permission (31), tenant master dipakai ulang per email (32), kedua daftar venue valid (33), transisi registrasi disetujui (34), enam permission usulan disetujui (35), loading boleh sama dengan tanggal mulai (36), format kode registrasi 10 karakter (37), jendela pembatalan tenant tepat H-7 belum ditetapkan (38)
+1.3.0| 29 December 2026| Keputusan owner atas pertanyaan terbuka (bagian 19 butir 29 sampai 38): pelunasan penuh untuk pembatalan H-7 (29), email unik literal termasuk batal (30), hanya Super Admin memberi permission (31), tenant master dipakai ulang per email (32), kedua daftar venue valid (33), transisi registrasi disetujui (34), enam permission usulan disetujui (35), loading boleh sama dengan tanggal mulai (36), format kode registrasi 10 karakter (37), jendela pembatalan tenant tepat H-7 belum ditetapkan (38), jadwal auto-cancel 00:00 WIB (39), registrasi tanpa nilai tagihan dilewati dan dicatat (40), upload bukti oleh admin aktif (41)
 
 Appendix C — Technical Baseline
 
