@@ -1,4 +1,4 @@
--- Migrasi 20261229150000: menyelaraskan aturan bisnis prod dengan keputusan Rev 3 (SRS 1.3.0 butir 29, 34, 37).
+-- Migrasi 20261229150000: menyelaraskan aturan bisnis prod dengan keputusan Rev 3 (SRS 1.3.0 butir 29, 37, 39, 40, 41).
 -- Aditif dan idempoten. Tidak mengubah tipe kolom dan tidak menghapus data.
 -- Prasyarat: migrasi 20261225120000, 20261225120100, 20261225120200, 20261229120000, 20261229130000, 20261229140000.
 
@@ -18,31 +18,8 @@ alter table public.event_registrations
   add constraint event_registrations_code_format_chk
   check (registration_code ~ '^MGS-[A-Z0-9]{10}$');
 
--- 2. Transisi status registrasi (SRS 8.6, disetujui butir 34).
-create or replace function public.enforce_registration_transition()
-returns trigger
-language plpgsql
-as $$
-begin
-  if new.registration_status is not distinct from old.registration_status then
-    return new;
-  end if;
-  if (old.registration_status, new.registration_status) in (
-       ('submitted', 'awaiting_payment'), ('submitted', 'rejected'), ('submitted', 'cancelled'),
-       ('awaiting_payment', 'confirmed'), ('awaiting_payment', 'rejected'), ('awaiting_payment', 'cancelled'),
-       ('confirmed', 'cancelled')) then
-    return new;
-  end if;
-  raise exception 'transisi registration_status % ke % tidak diizinkan',
-    old.registration_status, new.registration_status
-    using errcode = 'check_violation';
-end;
-$$;
-
-drop trigger if exists trg_registrations_transition on public.event_registrations;
-create trigger trg_registrations_transition
-  before update of registration_status on public.event_registrations
-  for each row execute function public.enforce_registration_transition();
+-- 2. Transisi status registrasi: tidak diubah di migrasi ini.
+--    Trigger trg_event_registrations_status_transition (migrasi 0001) sudah sesuai daftar SRS 8.6 butir 34.
 
 -- 3. Pembatalan H-7 (SRS butir 29): pelunasan penuh wajib, termasuk registrasi confirmed yang baru DP.
 --    Perubahan terhadap v1: status confirmed ikut diperiksa, serta stand dilepas dan jejak pembatalan diisi.
@@ -110,6 +87,34 @@ begin
   return v_count;
 end;
 $$;
+
+-- 4. Jadwal auto-cancel 00:00 WIB (SRS butir 39). 17:00 UTC = 00:00 WIB hari berikutnya.
+--    Mengganti jadwal 0 1 * * * (08:00 WIB) dari migrasi 0003. Dilewati jika pg_cron tidak ada.
+do $$
+begin
+  if to_regnamespace('cron') is not null then
+    if exists (select 1 from cron.job where jobname = 'auto-cancel-unpaid-h7') then
+      perform cron.unschedule('auto-cancel-unpaid-h7');
+    end if;
+    perform cron.schedule('auto-cancel-unpaid-h7', '0 17 * * *',
+      $cmd$select public.auto_cancel_unpaid_registrations();$cmd$);
+  end if;
+end
+$$;
+
+-- 5. Upload bukti pembayaran dan bukti produk (SRS butir 41). Syarat: admin aktif (super admin atau basic admin).
+drop policy if exists registration_proofs_insert on storage.objects;
+create policy registration_proofs_insert on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'registration-proofs'
+    and public.is_active_admin()
+    and name ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|jpeg|png|pdf)$'
+    and exists (
+      select 1 from public.event_registrations er
+       where er.id::text = (storage.foldername(name))[1]
+    )
+  );
 
 insert into supabase_migrations.schema_migrations (version, name)
   values ('20261229150000', 'business_rules_v2')
