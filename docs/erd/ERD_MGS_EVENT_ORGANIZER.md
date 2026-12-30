@@ -1,14 +1,14 @@
 # ERD dan Desain Database: MG'S Event Organizer
 
-| Item               | Nilai                                                                                   |
-| ------------------ | --------------------------------------------------------------------------------------- |
-| Notasi diagram     | Chen (entitas, atribut, relasi, kardinalitas)                                           |
-| Target database    | PostgreSQL 17 (Supabase)                                                                |
-| Sumber kebutuhan   | SRS v1.2.9 (25 Desember 2026)                                                           |
-| Rujukan pembanding | ERD_MGS_EVENT_ORGANIZER_UPDATED.md dan file .drawio lama                                |
-| Tanggal dokumen    | 29 Desember 2026                                                                        |
-| Status             | Draf teknis untuk review owner dan tim pengembang                                       |
-| Berkas terkait     | ERD_MGS_EVENT_ORGANIZER.svg, ERD_MGS_EVENT_ORGANIZER.drawio, ERD_MGS_EVENT_ORGANIZER.md |
+| Item | Nilai |
+|---|---|
+| Notasi diagram | Chen (entitas, atribut, relasi, kardinalitas) |
+| Target database | PostgreSQL 17 (Supabase) |
+| Sumber kebutuhan | SRS v1.2.9 (25 Desember 2026) |
+| Rujukan pembanding | ERD_MGS_EVENT_ORGANIZER_UPDATED.md dan file .drawio lama |
+| Tanggal dokumen | 29 Desember 2026 |
+| Status | Draf teknis untuk review owner dan tim pengembang |
+| Berkas terkait | ERD_MGS_EVENT_ORGANIZER.svg, ERD_MGS_EVENT_ORGANIZER.drawio, ERD_MGS_EVENT_ORGANIZER.md |
 
 ---
 
@@ -16,25 +16,25 @@
 
 Dokumen ini membangun ulang ERD konseptual dan desain fisik database dari SRS v1.2.9, dengan ERD lama sebagai pembanding. Pembangunan ulang menemukan beberapa celah pada ERD lama dan beberapa ketidakjelasan pada SRS. Temuan diurutkan dari dampak terbesar. Kolom keyakinan menyatakan seberapa yakin temuan itu benar dan berdampak.
 
-| No  | Temuan                                                                                                                                                                                                                                                           | Dampak                                                                             | Keyakinan                                             | Tindakan pada desain ini                                                                                                                          |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1  | SRS tidak menyebut apakah pembatalan otomatis H-7 memeriksa pelunasan penuh atau hanya DP.                                                                                                                                                                       | Tenant DP bisa dibatalkan keliru, atau tenant yang belum lunas tidak terlindungi.  | High                                                  | Kewajiban dikunci di satu fungsi (`required_amount_at_deadline`). Default konservatif adalah total tagihan. Perlu keputusan owner.                |
-| T2  | ERD lama dan migrasi membuat satu TENANT baru untuk setiap registrasi (keputusan D2 pada ERD lama).                                                                                                                                                              | Data usaha ganda, riwayat tenant lintas event tidak utuh.                          | High                                                  | TENANT menjadi entitas master. Registrasi memakai ulang tenant dengan email yang sama. Perlu konfirmasi.                                          |
-| T3  | ERD lama tidak memaksa stand berasal dari venue yang sama dengan event.                                                                                                                                                                                          | Tenant bisa memilih stand gedung lain untuk event ini.                             | High                                                  | Foreign key komposit `(stand_id, venue_id)` dan `(event_id, venue_id)`. Tidak butuh trigger tambahan.                                             |
-| T4  | ERD lama mengizinkan kuota NULL (tanpa batas).                                                                                                                                                                                                                   | Kuota tidak bisa dijaga, dan alokasi stand tidak bisa dihitung.                    | Medium                                                | Kuota NOT NULL dan kolom `allocation_type` menentukan mode stand atau kuota.                                                                      |
-| T5  | SRS 7.3 butir 9 melarang basic admin memegang `admin.manage` dan `permission.manage`. Butir 10 membolehkan basic admin memberi permission yang dimilikinya. Keduanya tidak konsisten karena basic admin tidak punya jalur pemberian sama sekali menurut butir 9. | Model otorisasi bisa ditafsirkan dua cara.                                         | High                                                  | Hanya super_admin yang dapat menulis `admin_permissions` (opsi paling ketat). Perlu konfirmasi.                                                   |
-| T6  | Permission untuk mencatat pembayaran, refund, pembatalan, stand, dan venue belum ada di SRS 7.2. Migrasi lama memakai `payment.verify` untuk refund.                                                                                                             | Pemisahan tugas tidak tercermin di database.                                       | High                                                  | Enam permission ditambahkan dan ditandai USULAN.                                                                                                  |
-| T7  | SRS tidak mengatur jendela pembatalan tepat pada H-7 dan pada hari loading atau setelahnya.                                                                                                                                                                      | Pembatalan tenant bisa diperlakukan berbeda tanpa dasar.                           | High                                                  | Fungsi `cancel_registration` menolak kasus yang belum ditetapkan, alih-alih menebak.                                                              |
-| T8  | Email unik per event berlaku juga untuk registrasi yang sudah dibatalkan (keputusan D7 pada ERD lama).                                                                                                                                                           | Tenant yang dibatalkan tidak bisa mendaftar ulang dengan email yang sama.          | Medium                                                | Mengikuti SRS apa adanya. Perlu konfirmasi.                                                                                                       |
-| T9  | SRS 8.6 tidak merinci seluruh transisi `registration_status`. Status `submitted` tidak punya peran yang jelas dalam alur 6.3.                                                                                                                                    | Alur status bisa salah ditafsirkan.                                                | High                                                  | Transisi diusulkan (bagian 7). `submitted` dipertahankan sebagai nilai default kolom.                                                             |
-| T10 | Memori proyek menyebut venue Wisma Kodel September dan Menara Duta. SRS menyebut Gedung Lina, Gedung Pertamina (Wisma Tugu), dan Gedung Graha Arda.                                                                                                              | Data awal venue bisa salah.                                                        | High bahwa perbedaan ini ada                          | Desain memakai SRS karena SRS adalah dokumen lampiran resmi, sedangkan memori hanya catatan percakapan. Konfirmasi venue diperlukan sebelum seed. |
-| T11 | File .drawio lama hanya berisi gambar SVG tertanam (`shape=image`). Diagram tidak bisa diedit sebagai ERD.                                                                                                                                                       | Pemeliharaan diagram sulit dan tidak bisa dilacak per entitas.                     | High                                                  | Diagram baru dibangun dari elemen native draw.io yang bisa diedit.                                                                                |
-| T12 | Migrasi 0001 sampai 0003 tidak dilampirkan. Ringkasan uji lama menunjukkan 14 ERROR (target 12), 11 FAIL pada RLS, dan 3 FAIL pada storage. Penyebabnya belum diketahui.                                                                                         | DDL di dokumen ini belum bisa di-diff langsung dengan migrasi yang sudah berjalan. | High                                                  | Bagian 12 memuat daftar perbedaan yang wajib dicek sebelum membuat migrasi baru.                                                                  |
-| T13 | Login dan logout belum tercatat ke `activity_logs` (FR-AUD-001).                                                                                                                                                                                                 | Audit autentikasi tidak lengkap.                                                   | High                                                  | Gap terbuka. Trigger database tidak bisa menangkap event login dari Supabase Auth. Lihat bagian 12.                                               |
-| T14 | Kode registrasi 8 karakter (32 bit) relatif pendek.                                                                                                                                                                                                              | Risiko tebakan kode jika rate limit gagal.                                         | Medium                                                | Panjang kode dinaikkan menjadi 10 karakter heksadesimal kapital.                                                                                  |
-| T15 | Tenant perusahaan memakai NPWP co-owner (SRS butir 26, keputusan owner).                                                                                                                                                                                         | Di luar cakupan database. Berpotensi bermasalah secara pajak.                      | Low untuk dampak pajak, High bahwa ini perlu ditinjau | Tidak dimodelkan sebagai kolom. Dianjurkan konsultasi ke konsultan pajak.                                                                         |
+| No | Temuan | Dampak | Keyakinan | Tindakan pada desain ini |
+|---|---|---|---|---|
+| T1 | SRS tidak menyebut apakah pembatalan otomatis H-7 memeriksa pelunasan penuh atau hanya DP. | Tenant DP bisa dibatalkan keliru, atau tenant yang belum lunas tidak terlindungi. | High | Diputuskan owner (Q1, SRS butir 29): pelunasan penuh. Kewajiban dikunci di fungsi `required_amount_at_deadline`. |
+| T2 | ERD lama dan migrasi membuat satu TENANT baru untuk setiap registrasi (keputusan D2 pada ERD lama). | Data usaha ganda, riwayat tenant lintas event tidak utuh. | High | TENANT menjadi entitas master. Diputuskan owner (Q5, SRS butir 32): tenant master dipakai ulang berdasarkan email. |
+| T3 | ERD lama tidak memaksa stand berasal dari venue yang sama dengan event. | Tenant bisa memilih stand gedung lain untuk event ini. | High | Foreign key komposit `(stand_id, venue_id)` dan `(event_id, venue_id)`. Tidak butuh trigger tambahan. |
+| T4 | ERD lama mengizinkan kuota NULL (tanpa batas). | Kuota tidak bisa dijaga, dan alokasi stand tidak bisa dihitung. | Medium | Kuota NOT NULL dan kolom `allocation_type` menentukan mode stand atau kuota. |
+| T5 | SRS 7.3 butir 9 melarang basic admin memegang `admin.manage` dan `permission.manage`. Butir 10 membolehkan basic admin memberi permission yang dimilikinya. Keduanya tidak konsisten karena basic admin tidak punya jalur pemberian sama sekali menurut butir 9. | Model otorisasi bisa ditafsirkan dua cara. | High | Diputuskan owner (Q4, SRS butir 31): hanya super_admin yang dapat menulis `admin_permissions`. |
+| T6 | Permission untuk mencatat pembayaran, refund, pembatalan, stand, dan venue belum ada di SRS 7.2. Migrasi lama memakai `payment.verify` untuk refund. | Pemisahan tugas tidak tercermin di database. | High | Enam permission disetujui owner (Q8, SRS butir 35) dan ditambahkan lewat migrasi 20261229120000. |
+| T7 | SRS tidak mengatur jendela pembatalan tepat pada H-7 dan pada hari loading atau setelahnya. | Pembatalan tenant bisa diperlakukan berbeda tanpa dasar. | High | Fungsi `cancel_registration` menolak kasus yang belum ditetapkan, alih-alih menebak. |
+| T8 | Email unik per event berlaku juga untuk registrasi yang sudah dibatalkan (keputusan D7 pada ERD lama). | Tenant yang dibatalkan tidak bisa mendaftar ulang dengan email yang sama. | Medium | Diputuskan owner (Q3, SRS butir 30): literal, berlaku juga untuk batal. |
+| T9 | SRS 8.6 tidak merinci seluruh transisi `registration_status`. Status `submitted` tidak punya peran yang jelas dalam alur 6.3. | Alur status bisa salah ditafsirkan. | High | Disetujui owner (Q7, SRS butir 34). Diterapkan lewat trigger pada migrasi 20261229150000. |
+| T10 | Memori proyek menyebut venue Wisma Kodel September dan Menara Duta. SRS menyebut Gedung Lina, Gedung Pertamina (Wisma Tugu), dan Gedung Graha Arda. | Data awal venue bisa salah. | High bahwa perbedaan ini ada | Desain memakai SRS karena SRS adalah dokumen lampiran resmi, sedangkan memori hanya catatan percakapan. Dijawab owner (Q6, SRS butir 33): kedua daftar valid. Nama dan alamat venue tambahan masih perlu dilengkapi sebelum seed. |
+| T11 | File .drawio lama hanya berisi gambar SVG tertanam (`shape=image`). Diagram tidak bisa diedit sebagai ERD. | Pemeliharaan diagram sulit dan tidak bisa dilacak per entitas. | High | Diagram baru dibangun dari elemen native draw.io yang bisa diedit. |
+| T12 | Migrasi 0001 sampai 0003 tidak dilampirkan. Ringkasan uji lama menunjukkan 14 ERROR (target 12), 11 FAIL pada RLS, dan 3 FAIL pada storage. Penyebabnya belum diketahui. | DDL di dokumen ini belum bisa di-diff langsung dengan migrasi yang sudah berjalan. | High | Bagian 12 memuat daftar perbedaan yang wajib dicek sebelum membuat migrasi baru. |
+| T13 | Login dan logout belum tercatat ke `activity_logs` (FR-AUD-001). | Audit autentikasi tidak lengkap. | High | Gap terbuka. Trigger database tidak bisa menangkap event login dari Supabase Auth. Lihat bagian 12. |
+| T14 | Kode registrasi 8 karakter (32 bit) relatif pendek. | Risiko tebakan kode jika rate limit gagal. | Medium | Panjang kode dinaikkan menjadi 10 karakter heksadesimal kapital. |
+| T15 | Tenant perusahaan memakai NPWP co-owner (SRS butir 26, keputusan owner). | Di luar cakupan database. Berpotensi bermasalah secara pajak. | Low untuk dampak pajak, High bahwa ini perlu ditinjau | Tidak dimodelkan sebagai kolom. Dianjurkan konsultasi ke konsultan pajak. |
 
-Hasil uji pada PostgreSQL 17.5 menunjukkan 70 dari 70 pengujian lolos (bagian 13). Hasil ini membuktikan konsistensi DDL terhadap aturan yang sudah ditulis, bukan kebenaran keputusan bisnis yang masih terbuka.
+Hasil uji pada PostgreSQL 17.5 menunjukkan 70 dari 70 pengujian lolos (bagian 13). Migrasi 20261229150000 (Rev 3) diuji 17 dari 17 pada replika skema minimal, bukan database prod. Hasil ini membuktikan konsistensi DDL terhadap aturan yang sudah ditulis, bukan kebenaran keputusan bisnis yang masih terbuka.
 
 ---
 
@@ -56,18 +56,18 @@ Hasil uji pada PostgreSQL 17.5 menunjukkan 70 dari 70 pengujian lolos (bagian 13
 
 ## 3. Notasi dan legenda
 
-| Simbol pada diagram     | Arti                                       | Cara digambar pada SVG dan draw.io                        |
-| ----------------------- | ------------------------------------------ | --------------------------------------------------------- |
-| Persegi panjang         | Entitas kuat                               | Kotak putih, nama tabel tebal, baris kedua `PK: id`       |
-| Persegi panjang ganda   | Entitas lemah                              | Dua kotak bersarang. Pada desain ini hanya `stands`       |
-| Belah ketupat           | Relasi                                     | Diamond putih dengan nama relasi                          |
-| Belah ketupat ganda     | Relasi identifikasi                        | Dua diamond bersarang. Menghubungkan `venues` ke `stands` |
-| Oval                    | Atribut                                    | Ellipse putih dengan nama kolom                           |
-| Oval dengan garis bawah | Atribut kunci (PK atau unique key)         | Teks digaris bawahi                                       |
-| Oval putus-putus        | Atribut turunan (derived)                  | Border ellipse putus-putus. Dihitung dari data lain       |
-| Garis bawah putus-putus | Partial key entitas lemah                  | Hanya `stand_number` pada `stands`                        |
-| Latar kuning            | Usulan atau tambahan yang belum ada di SRS | Isi kuning muda                                           |
-| Angka pada label        | Kardinalitas                               | Lihat aturan di bawah                                     |
+| Simbol pada diagram | Arti | Cara digambar pada SVG dan draw.io |
+|---|---|---|
+| Persegi panjang | Entitas kuat | Kotak putih, nama tabel tebal, baris kedua `PK: id` |
+| Persegi panjang ganda | Entitas lemah | Dua kotak bersarang. Pada desain ini hanya `stands` |
+| Belah ketupat | Relasi | Diamond putih dengan nama relasi |
+| Belah ketupat ganda | Relasi identifikasi | Dua diamond bersarang. Menghubungkan `venues` ke `stands` |
+| Oval | Atribut | Ellipse putih dengan nama kolom |
+| Oval dengan garis bawah | Atribut kunci (PK atau unique key) | Teks digaris bawahi |
+| Oval putus-putus | Atribut turunan (derived) | Border ellipse putus-putus. Dihitung dari data lain |
+| Garis bawah putus-putus | Partial key entitas lemah | Hanya `stand_number` pada `stands` |
+| Latar kuning | Usulan atau tambahan yang belum ada di SRS | Isi kuning muda |
+| Angka pada label | Kardinalitas | Lihat aturan di bawah |
 
 **Aturan kardinalitas.** Label yang berada di dekat entitas A menyatakan jumlah instans A yang terkait dengan satu instans B. Contoh: label `1` di dekat `venues` dan label `N` di dekat `events` berarti setiap event punya satu venue, dan setiap venue punya banyak event. Format yang dipakai: `1`, `N`, `M`, `0..1`, dan `0..N`. Partisipasi wajib atau opsional dinyatakan dengan `1` atau `0..` pada label min..max. Notasi garis ganda untuk partisipasi total tidak dipakai agar diagram tetap bersih.
 
@@ -77,23 +77,23 @@ Hasil uji pada PostgreSQL 17.5 menunjukkan 70 dari 70 pengujian lolos (bagian 13
 
 ## 4. Daftar entitas
 
-| No  | Entitas konseptual | Tabel PostgreSQL         | Kunci                                                                    | Catatan                                                                                |
-| --- | ------------------ | ------------------------ | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| E1  | ADMIN              | `admin_profiles`         | PK `id` (sama dengan `auth.users.id`), AK `email`                        | Akun admin aplikasi                                                                    |
-| E2  | PERMISSION         | `permissions`            | PK `id`, AK `permission_key`                                             | Katalog permission                                                                     |
-| E3  | VENUE              | `venues`                 | PK `id`                                                                  | Gedung tempat event                                                                    |
-| E4  | STAND              | `stands`                 | Identitas: `venue_id` plus `stand_number` (lemah)                        | Surrogate `id` untuk FK, unik per venue                                                |
-| E5  | EVENT              | `events`                 | PK `id`, AK `slug`                                                       | Event dan konfigurasi kuota                                                            |
-| E6  | TENANT             | `tenants`                | PK `id`                                                                  | Master usaha. Email tidak unik di DB (lihat D-A)                                       |
-| E7  | REGISTRASI         | `event_registrations`    | PK `id`, AK `registration_code`, unik `(event_id, lower(contact_email))` | Entitas asosiatif EVENT dan TENANT                                                     |
-| E8  | PAYMENT            | `payments`               | PK `id`                                                                  | Setiap catatan pembayaran                                                              |
-| E9  | PAYMENT_HISTORY    | `payment_status_history` | PK `id`                                                                  | Append-only, diisi trigger                                                             |
-| E10 | REFUND             | `payment_refunds`        | PK `id`                                                                  | Refund manual per registrasi                                                           |
-| E11 | INQUIRY            | `inquiries`              | PK `id`                                                                  | Entitas publik, tanpa relasi                                                           |
-| E12 | PORTFOLIO          | `portfolios`             | PK `id`                                                                  | Dokumentasi event, tanpa relasi                                                        |
-| E13 | CONTENT            | `company_contents`       | PK `id`, AK `content_key`                                                | Konten perusahaan                                                                      |
-| E14 | PERSONNEL          | `company_personnel`      | PK `id`                                                                  | USULAN. Tidak ada di SRS 8.2. Diperlukan oleh SRS 3.2 dan FR-PUB-002 (lihat bagian 11) |
-| E15 | ACTIVITY_LOG       | `activity_logs`          | PK `id`                                                                  | Append-only                                                                            |
+| No | Entitas konseptual | Tabel PostgreSQL | Kunci | Catatan |
+|---|---|---|---|---|
+| E1 | ADMIN | `admin_profiles` | PK `id` (sama dengan `auth.users.id`), AK `email` | Akun admin aplikasi |
+| E2 | PERMISSION | `permissions` | PK `id`, AK `permission_key` | Katalog permission |
+| E3 | VENUE | `venues` | PK `id` | Gedung tempat event |
+| E4 | STAND | `stands` | Identitas: `venue_id` plus `stand_number` (lemah) | Surrogate `id` untuk FK, unik per venue |
+| E5 | EVENT | `events` | PK `id`, AK `slug` | Event dan konfigurasi kuota |
+| E6 | TENANT | `tenants` | PK `id` | Master usaha. Email tidak unik di DB (lihat D-A) |
+| E7 | REGISTRASI | `event_registrations` | PK `id`, AK `registration_code`, unik `(event_id, lower(contact_email))` | Entitas asosiatif EVENT dan TENANT |
+| E8 | PAYMENT | `payments` | PK `id` | Setiap catatan pembayaran |
+| E9 | PAYMENT_HISTORY | `payment_status_history` | PK `id` | Append-only, diisi trigger |
+| E10 | REFUND | `payment_refunds` | PK `id` | Refund manual per registrasi |
+| E11 | INQUIRY | `inquiries` | PK `id` | Entitas publik, tanpa relasi |
+| E12 | PORTFOLIO | `portfolios` | PK `id` | Dokumentasi event, tanpa relasi |
+| E13 | CONTENT | `company_contents` | PK `id`, AK `content_key` | Konten perusahaan |
+| E14 | PERSONNEL | `company_personnel` | PK `id` | USULAN. Tidak ada di SRS 8.2. Diperlukan oleh SRS 3.2 dan FR-PUB-002 (lihat bagian 11) |
+| E15 | ACTIVITY_LOG | `activity_logs` | PK `id` | Append-only |
 
 **Yang tidak menjadi entitas bisnis.** `admin_permissions` adalah tabel asosiatif fisik untuk relasi M:N ADMIN ke PERMISSION (R1). `rate_limit_hits` adalah tabel infrastruktur rate limit dari migrasi 0003. `auth.users`, `storage.buckets`, dan `storage.objects` dikelola Supabase. Keempatnya tidak digambar.
 
@@ -141,23 +141,23 @@ Format: nama atribut. Tanda `(K)` berarti kunci. Tanda `(T)` berarti turunan. Ta
 
 Label kardinalitas mengikuti aturan bagian 3. Kolom FK menunjukkan implementasi fisik. Semua FK memakai `ON DELETE RESTRICT`, karena data transaksi tidak boleh hilang diam-diam (SRS 8.4 butir 9).
 
-| Kode | Nama relasi                     | Entitas A (label dekat A) | Entitas B (label dekat B) | Implementasi fisik                                                          |
-| ---- | ------------------------------- | ------------------------- | ------------------------- | --------------------------------------------------------------------------- |
-| R1   | diberikan                       | ADMIN `N`, M:N            | PERMISSION `M`            | `admin_permissions` dengan `admin_id`, `permission_id`, `assigned_by`       |
-| R2   | memiliki (identifikasi)         | VENUE `1`                 | STAND `N` (lemah)         | `stands.venue_id` NOT NULL, unik `(venue_id, stand_number)`                 |
-| R3   | menjadi lokasi                  | VENUE `1`                 | EVENT `N`                 | `events.venue_id` NOT NULL, FK komposit `(id, venue_id)`                    |
-| R4   | menerima                        | EVENT `1`                 | REGISTRASI `N`            | `event_registrations.event_id` dan `venue_id`, FK komposit                  |
-| R5   | mendaftar                       | TENANT `1`                | REGISTRASI `N`            | `event_registrations.tenant_id` NOT NULL                                    |
-| R6   | dialokasikan                    | STAND `0..1`              | REGISTRASI `0..N`         | `event_registrations.stand_id` nullable, FK komposit `(stand_id, venue_id)` |
-| R7   | dibayar                         | REGISTRASI `1`            | PAYMENT `N`               | `payments.registration_id` NOT NULL                                         |
-| R8   | tercatat                        | PAYMENT `1`               | PAYMENT_HISTORY `N`       | `payment_status_history.payment_id` NOT NULL                                |
-| R9   | dikembalikan                    | REGISTRASI `1`            | REFUND `N`                | `payment_refunds.registration_id` NOT NULL                                  |
-| R10  | menggantikan (rekursif, USULAN) | REGISTRASI `0..1`         | REGISTRASI `0..1`         | `replaces_registration_id` UNIQUE, self-FK                                  |
-| R11  | memverifikasi                   | ADMIN `0..1`              | PAYMENT `0..N`            | `payments.verified_by` nullable, wajib saat `verified`                      |
-| R12  | mencatat                        | ADMIN `1`                 | REFUND `0..N`             | `payment_refunds.recorded_by` NOT NULL                                      |
-| R13  | melakukan                       | ADMIN `0..1`              | ACTIVITY_LOG `0..N`       | `activity_logs.actor_id` nullable (NULL untuk job sistem)                   |
-| R14  | memperbarui                     | ADMIN `0..1`              | CONTENT `0..N`            | `company_contents.updated_by` nullable                                      |
-| R15  | mengubah                        | ADMIN `0..1`              | PAYMENT_HISTORY `0..N`    | `payment_status_history.changed_by` nullable (NULL untuk job sistem)        |
+| Kode | Nama relasi | Entitas A (label dekat A) | Entitas B (label dekat B) | Implementasi fisik |
+|---|---|---|---|---|
+| R1 | diberikan | ADMIN `N`, M:N | PERMISSION `M` | `admin_permissions` dengan `admin_id`, `permission_id`, `assigned_by` |
+| R2 | memiliki (identifikasi) | VENUE `1` | STAND `N` (lemah) | `stands.venue_id` NOT NULL, unik `(venue_id, stand_number)` |
+| R3 | menjadi lokasi | VENUE `1` | EVENT `N` | `events.venue_id` NOT NULL, FK komposit `(id, venue_id)` |
+| R4 | menerima | EVENT `1` | REGISTRASI `N` | `event_registrations.event_id` dan `venue_id`, FK komposit |
+| R5 | mendaftar | TENANT `1` | REGISTRASI `N` | `event_registrations.tenant_id` NOT NULL |
+| R6 | dialokasikan | STAND `0..1` | REGISTRASI `0..N` | `event_registrations.stand_id` nullable, FK komposit `(stand_id, venue_id)` |
+| R7 | dibayar | REGISTRASI `1` | PAYMENT `N` | `payments.registration_id` NOT NULL |
+| R8 | tercatat | PAYMENT `1` | PAYMENT_HISTORY `N` | `payment_status_history.payment_id` NOT NULL |
+| R9 | dikembalikan | REGISTRASI `1` | REFUND `N` | `payment_refunds.registration_id` NOT NULL |
+| R10 | menggantikan (rekursif, USULAN) | REGISTRASI `0..1` | REGISTRASI `0..1` | `replaces_registration_id` UNIQUE, self-FK |
+| R11 | memverifikasi | ADMIN `0..1` | PAYMENT `0..N` | `payments.verified_by` nullable, wajib saat `verified` |
+| R12 | mencatat | ADMIN `1` | REFUND `0..N` | `payment_refunds.recorded_by` NOT NULL |
+| R13 | melakukan | ADMIN `0..1` | ACTIVITY_LOG `0..N` | `activity_logs.actor_id` nullable (NULL untuk job sistem) |
+| R14 | memperbarui | ADMIN `0..1` | CONTENT `0..N` | `company_contents.updated_by` nullable |
+| R15 | mengubah | ADMIN `0..1` | PAYMENT_HISTORY `0..N` | `payment_status_history.changed_by` nullable (NULL untuk job sistem) |
 
 **Catatan R10.** Relasi ini mencatat bahwa satu registrasi pengganti menggantikan satu registrasi yang dibatalkan (BR-TEN-CAN-03 dan butir 11 SRS). Tanpa relasi ini, tidak ada cara sistematis untuk melacak kewajiban pengganti.
 
@@ -169,30 +169,30 @@ Label kardinalitas mengikuti aturan bagian 3. Kolom FK menunjukkan implementasi 
 
 Aturan di bawah ditegakkan oleh constraint, indeks, trigger, atau fungsi di database. Frontend atau Edge Function tidak boleh menjadi satu-satunya penjaga.
 
-| No  | Aturan                                                                                                                                                 | Mekanisme                                                                             | Sumber                                 |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- | -------------------------------------- |
-| A1  | Email pendaftar unik per event, tanpa membedakan huruf besar kecil                                                                                     | Unique index `(event_id, lower(contact_email))`                                       | BR-REG-03, FR-REG-006                  |
-| A2  | Satu stand hanya untuk satu registrasi aktif per event                                                                                                 | Partial unique index `(event_id, stand_id)` untuk status aktif                        | SRS 8.4 butir 15                       |
-| A3  | Stand harus berasal dari venue event                                                                                                                   | FK komposit `(stand_id, venue_id)` ke `stands` dan `(event_id, venue_id)` ke `events` | SRS 13, butir 13                       |
-| A4  | Event berstand wajib punya stand saat registrasi aktif. Event kuota tidak boleh punya stand                                                            | Trigger `enforce_registration_capacity`                                               | FR-TEN-004, FR-EVT-006                 |
-| A5  | Kuota tidak terlampaui pada pendaftaran paralel                                                                                                        | Trigger dengan `SELECT ... FOR UPDATE` pada baris event                               | BR-REG-05, BR-REG-06, SRS 8.4 butir 10 |
-| A6  | Transisi status event, registrasi, dan pembayaran hanya yang diizinkan                                                                                 | Trigger transisi per tabel                                                            | SRS 8.6                                |
-| A7  | Status `confirmed` dan `cancelled` hanya diset lewat fungsi resmi                                                                                      | Trigger memeriksa flag transaksi `app.rpc`                                            | SRS 8.6, FR-PAY-003                    |
-| A8  | Pembayaran `verified` wajib punya `verified_by` dan `verified_at`                                                                                      | CHECK constraint                                                                      | FR-PAY-003, BR-PAY-03                  |
-| A9  | Pembayaran `rejected` wajib punya alasan                                                                                                               | CHECK constraint                                                                      | FR-PAY-004, BR-PAY-04                  |
-| A10 | Nilai uang NUMERIC(14,2) dan positif. DP harus lebih kecil dari total                                                                                  | CHECK constraint                                                                      | BR-PAY-06, keputusan butir 10          |
-| A11 | Riwayat status pembayaran terisi otomatis                                                                                                              | Trigger `log_payment_status`                                                          | FR-PAY-005                             |
-| A12 | Riwayat pembayaran dan activity log tidak bisa diubah atau dihapus                                                                                     | Trigger `forbid_mutation`                                                             | SRS 8.4 butir 12 dan 13                |
-| A13 | Setiap perubahan tabel bisnis tercatat, tanpa data pribadi                                                                                             | Trigger `audit_row_change` dengan daftar kolom PII yang dikeluarkan                   | FR-AUD-001, NFR-SEC-DAT-01             |
-| A14 | Pembatalan otomatis H-7 untuk registrasi belum lunas                                                                                                   | Fungsi `auto_cancel_unpaid_registrations`, dijadwalkan pg_cron                        | FR-REG-007, BR-TEN-CAN-01              |
-| A15 | Refund hanya untuk event yang dibatalkan penyelenggara, dan total tidak melebihi pembayaran terverifikasi                                              | Trigger `enforce_refund_rules`                                                        | BR-TEN-CAN-04, FR-PAY-007              |
-| A16 | Pembatalan tenant dibedakan dengan jendela waktu, dan jendela yang belum ditetapkan ditolak                                                            | Fungsi `cancel_registration`                                                          | BR-TEN-CAN-02 dan 03, T7               |
-| A17 | Admin tidak bisa menaikkan role atau mengubah status akun                                                                                              | Trigger `guard_admin_profiles`                                                        | FR-ADM-001, SRS 7.3                    |
-| A18 | Permission admin hanya diberikan super_admin, hanya ke basic_admin, dan `admin.manage` serta `permission.manage` tidak pernah diberikan ke basic_admin | Trigger `guard_admin_permissions`                                                     | SRS 7.3 butir 3, 5, 9, 10, FR-ADM-006  |
-| A19 | Akun nonaktif kehilangan akses seketika, termasuk sesi aktif                                                                                           | `is_active` dicek di setiap helper dan policy RLS                                     | SRS 7.3 butir 11, FR-AUTH-004          |
-| A20 | Nomor telepon personel hanya tersimpan dan tampil bila disetujui                                                                                       | CHECK `phone IS NULL OR phone_consent` dan view publik                                | NFR-SEC-PRI-01                         |
-| A21 | Data pribadi tenant dan pendaftar tidak tampil publik                                                                                                  | Tidak ada policy anon pada `tenants` dan `event_registrations`                        | NFR-SEC-PRI-02                         |
-| A22 | Inquiry publik hanya masuk lewat jalur server                                                                                                          | Tidak ada grant INSERT ke `anon`. Insert dilakukan service_role                       | FR-PUB-008, keputusan SRS butir 18     |
+| No | Aturan | Mekanisme | Sumber |
+|---|---|---|---|
+| A1 | Email pendaftar unik per event, tanpa membedakan huruf besar kecil | Unique index `(event_id, lower(contact_email))` | BR-REG-03, FR-REG-006 |
+| A2 | Satu stand hanya untuk satu registrasi aktif per event | Partial unique index `(event_id, stand_id)` untuk status aktif | SRS 8.4 butir 15 |
+| A3 | Stand harus berasal dari venue event | FK komposit `(stand_id, venue_id)` ke `stands` dan `(event_id, venue_id)` ke `events` | SRS 13, butir 13 |
+| A4 | Event berstand wajib punya stand saat registrasi aktif. Event kuota tidak boleh punya stand | Trigger `enforce_registration_capacity` | FR-TEN-004, FR-EVT-006 |
+| A5 | Kuota tidak terlampaui pada pendaftaran paralel | Trigger dengan `SELECT ... FOR UPDATE` pada baris event | BR-REG-05, BR-REG-06, SRS 8.4 butir 10 |
+| A6 | Transisi status event, registrasi, dan pembayaran hanya yang diizinkan | Trigger transisi per tabel | SRS 8.6 |
+| A7 | Status `confirmed` dan `cancelled` hanya diset lewat fungsi resmi | Trigger memeriksa flag transaksi `app.rpc` | SRS 8.6, FR-PAY-003 |
+| A8 | Pembayaran `verified` wajib punya `verified_by` dan `verified_at` | CHECK constraint | FR-PAY-003, BR-PAY-03 |
+| A9 | Pembayaran `rejected` wajib punya alasan | CHECK constraint | FR-PAY-004, BR-PAY-04 |
+| A10 | Nilai uang NUMERIC(14,2) dan positif. DP harus lebih kecil dari total | CHECK constraint | BR-PAY-06, keputusan butir 10 |
+| A11 | Riwayat status pembayaran terisi otomatis | Trigger `log_payment_status` | FR-PAY-005 |
+| A12 | Riwayat pembayaran dan activity log tidak bisa diubah atau dihapus | Trigger `forbid_mutation` | SRS 8.4 butir 12 dan 13 |
+| A13 | Setiap perubahan tabel bisnis tercatat, tanpa data pribadi | Trigger `audit_row_change` dengan daftar kolom PII yang dikeluarkan | FR-AUD-001, NFR-SEC-DAT-01 |
+| A14 | Pembatalan otomatis H-7 untuk registrasi belum lunas | Fungsi `auto_cancel_unpaid_registrations`, dijadwalkan pg_cron | FR-REG-007, BR-TEN-CAN-01 |
+| A15 | Refund hanya untuk event yang dibatalkan penyelenggara, dan total tidak melebihi pembayaran terverifikasi | Trigger `enforce_refund_rules` | BR-TEN-CAN-04, FR-PAY-007 |
+| A16 | Pembatalan tenant dibedakan dengan jendela waktu, dan jendela yang belum ditetapkan ditolak | Fungsi `cancel_registration` | BR-TEN-CAN-02 dan 03, T7 |
+| A17 | Admin tidak bisa menaikkan role atau mengubah status akun | Trigger `guard_admin_profiles` | FR-ADM-001, SRS 7.3 |
+| A18 | Permission admin hanya diberikan super_admin, hanya ke basic_admin, dan `admin.manage` serta `permission.manage` tidak pernah diberikan ke basic_admin | Trigger `guard_admin_permissions` | SRS 7.3 butir 3, 5, 9, 10, FR-ADM-006 |
+| A19 | Akun nonaktif kehilangan akses seketika, termasuk sesi aktif | `is_active` dicek di setiap helper dan policy RLS | SRS 7.3 butir 11, FR-AUTH-004 |
+| A20 | Nomor telepon personel hanya tersimpan dan tampil bila disetujui | CHECK `phone IS NULL OR phone_consent` dan view publik | NFR-SEC-PRI-01 |
+| A21 | Data pribadi tenant dan pendaftar tidak tampil publik | Tidak ada policy anon pada `tenants` dan `event_registrations` | NFR-SEC-PRI-02 |
+| A22 | Inquiry publik hanya masuk lewat jalur server | Tidak ada grant INSERT ke `anon`. Insert dilakukan service_role | FR-PUB-008, keputusan SRS butir 18 |
 
 ---
 
@@ -1329,24 +1329,24 @@ ON CONFLICT (permission_key) DO NOTHING;
 
 **Matriks akses (ringkas).**
 
-| Tabel                    | anon                                               | authenticated (dengan permission)                                                                                    |
-| ------------------------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `admin_profiles`         | tidak                                              | baca dan ubah diri sendiri. Super admin membaca dan mengubah semua. Role dan status hanya oleh super admin (trigger) |
-| `permissions`            | tidak                                              | baca (admin aktif)                                                                                                   |
-| `admin_permissions`      | tidak                                              | baca diri sendiri atau super admin. Tulis hanya super admin                                                          |
-| `venues`                 | baca                                               | `event.read` untuk baca, `venue.manage` untuk tulis                                                                  |
-| `stands`                 | tidak                                              | `event.read` untuk baca, `stand.manage` untuk tulis                                                                  |
-| `events`                 | baca yang `published` atau `closed`                | `event.read`, `event.create`, `event.update`                                                                         |
-| `tenants`                | tidak                                              | `tenant.read`, `tenant.create`, `tenant.update`                                                                      |
-| `event_registrations`    | tidak                                              | `registration.read`, `registration.update`. Insert lewat `create_registration`                                       |
-| `payments`               | tidak                                              | baca `payment.read`. Tulis hanya lewat RPC                                                                           |
-| `payment_status_history` | tidak                                              | baca `payment.read`. Tidak bisa ditulis klien                                                                        |
-| `payment_refunds`        | tidak                                              | baca `payment.read`. Tulis lewat `record_manual_refund`                                                              |
-| `inquiries`              | tidak (insert lewat service_role)                  | `inquiry.read`, `inquiry.manage`                                                                                     |
-| `portfolios`             | baca yang `is_published`                           | `portfolio.manage` untuk tulis                                                                                       |
-| `company_contents`       | baca                                               | `content.manage` untuk tulis                                                                                         |
-| `company_personnel`      | tidak (baca lewat view `public_company_personnel`) | `content.manage`                                                                                                     |
-| `activity_logs`          | tidak                                              | `audit.read`. Tidak bisa ditulis klien                                                                               |
+| Tabel | anon | authenticated (dengan permission) |
+|---|---|---|
+| `admin_profiles` | tidak | baca dan ubah diri sendiri. Super admin membaca dan mengubah semua. Role dan status hanya oleh super admin (trigger) |
+| `permissions` | tidak | baca (admin aktif) |
+| `admin_permissions` | tidak | baca diri sendiri atau super admin. Tulis hanya super admin |
+| `venues` | baca | `event.read` untuk baca, `venue.manage` untuk tulis |
+| `stands` | tidak | `event.read` untuk baca, `stand.manage` untuk tulis |
+| `events` | baca yang `published` atau `closed` | `event.read`, `event.create`, `event.update` |
+| `tenants` | tidak | `tenant.read`, `tenant.create`, `tenant.update` |
+| `event_registrations` | tidak | `registration.read`, `registration.update`. Insert lewat `create_registration` |
+| `payments` | tidak | baca `payment.read`. Tulis hanya lewat RPC |
+| `payment_status_history` | tidak | baca `payment.read`. Tidak bisa ditulis klien |
+| `payment_refunds` | tidak | baca `payment.read`. Tulis lewat `record_manual_refund` |
+| `inquiries` | tidak (insert lewat service_role) | `inquiry.read`, `inquiry.manage` |
+| `portfolios` | baca yang `is_published` | `portfolio.manage` untuk tulis |
+| `company_contents` | baca | `content.manage` untuk tulis |
+| `company_personnel` | tidak (baca lewat view `public_company_personnel`) | `content.manage` |
+| `activity_logs` | tidak | `audit.read`. Tidak bisa ditulis klien |
 
 **Fungsi RPC yang dapat dipanggil klien.** `record_payment`, `verify_payment`, `reject_payment`, `cancel_registration`, dan `record_manual_refund` diberi grant ke `authenticated`. Setiap fungsi memeriksa permission sendiri. `create_registration`, `check_registration_status`, dan `auto_cancel_unpaid_registrations` hanya diberi grant ke `service_role`. Edge Function memanggil ketiganya setelah verifikasi Turnstile dan rate limit.
 
@@ -1368,20 +1368,20 @@ ON CONFLICT (permission_key) DO NOTHING;
 
 Bagian ini mencatat pilihan yang saya ambil, alternatif yang ditolak, dan alasannya. Keputusan yang masih menunggu owner ditandai terbuka.
 
-| Kode | Topik                             | Alternatif                                                                                                                                      | Pilihan             | Alasan                                                                                                                                  | Status                                                                   |
-| ---- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| D-A  | Identitas tenant                  | (a) tenant baru per registrasi seperti migrasi lama. (b) tenant master, dipakai ulang berdasarkan email. (c) unique global pada `tenants.email` | (b)                 | (a) menyebabkan data ganda dan riwayat terputus. (c) gagal jika satu orang menjalankan dua usaha dengan email yang sama                 | Rekomendasi. Perlu konfirmasi owner                                      |
-| D-B  | Kewajiban pada H-7                | (a) total tagihan, lunas penuh. (b) hanya nilai DP untuk paket DP                                                                               | (a) sebagai default | BR-TEN-CAN-01 memakai kata "belum lunas". (a) lebih konservatif karena tidak melindungi tenant yang hanya membayar DP                   | TERBUKA. Cukup ganti fungsi `required_amount_at_deadline` untuk mengubah |
-| D-C  | Status alokasi stand              | (a) kolom tersimpan `stand_allocation_status`. (b) turunan dari `registration_status` dan pembayaran                                            | (a)                 | Status "ditahan" dan "dikunci" berbeda, dan keduanya perlu jejak waktu. Turunan tidak bisa membedakan keduanya tanpa join ke pembayaran | Diterapkan                                                               |
-| D-D  | Tipe tanggal event                | (a) `timestamptz` seperti ERD lama. (b) `date` untuk tanggal mulai dan selesai                                                                  | (b)                 | Event berlangsung per hari kalender WIB. `timestamptz` menimbulkan masalah batas hari saat ditampilkan                                  | Diterapkan. Perbedaan dengan ERD lama dicatat di bagian 12               |
-| D-E  | Otorisasi permission              | (a) delegasi: basic admin memberi permission miliknya (SRS 7.3 butir 10). (b) ketat: hanya super admin                                          | (b)                 | Butir 9 dan 10 SRS saling bertentangan (T5). (b) paling aman sampai owner memutuskan                                                    | TERBUKA. Ubah trigger `guard_admin_permissions` jika owner memilih (a)   |
-| D-F  | Tipe status dan kategori          | (a) native enum PostgreSQL untuk semua. (b) native enum untuk kategori stabil, CHECK untuk status                                               | (b)                 | Status sering berubah dan dijaga trigger transisi. CHECK lebih mudah dimigrasi daripada `ALTER TYPE ... ADD VALUE`                      | Diterapkan, sesuai ERD lama                                              |
-| D-G  | Transisi `registration_status`    | (a) hanya yang tertulis di SRS 8.6. (b) transisi tambahan yang masuk akal                                                                       | (b)                 | SRS tidak merinci transisi registrasi. Tanpa definisi, trigger tidak punya dasar                                                        | Diusulkan. Lihat daftar di fungsi `enforce_registration_transition`      |
-| D-H  | Pengubahan status penting         | (a) izinkan UPDATE langsung dengan RLS. (b) wajibkan fungsi resmi                                                                               | (b)                 | Admin dengan `registration.update` bisa mengonfirmasi tanpa pembayaran terverifikasi jika (a)                                           | Diterapkan lewat flag `app.rpc`                                          |
-| D-I  | Email unik untuk registrasi batal | (a) literal, berlaku juga untuk batal. (b) hanya untuk status aktif                                                                             | (a) sebagai default | Mengikuti SRS 8.4 butir 5. (b) memungkinkan daftar ulang                                                                                | TERBUKA. Lihat T8                                                        |
-| D-J  | Panjang kode registrasi           | (a) 8 karakter (ERD lama). (b) 10 karakter                                                                                                      | (b)                 | Mengurangi risiko tebakan (T14)                                                                                                         | Diterapkan                                                               |
-| D-K  | Jendela pembatalan H-7 tepat      | (a) anggap masuk ke jendela 1 sampai 6 hari. (b) tolak sampai ada keputusan                                                                     | (b)                 | Menebak aturan bisnis lebih berbahaya daripada menolak                                                                                  | Diterapkan. Owner perlu menetapkan                                       |
-| D-L  | Batas waktu H-7                   | (a) 00:00 WIB pada tanggal H-7. (b) 23:59 WIB pada tanggal H-7                                                                                  | (a)                 | Pemeriksaan harian pada 00:00 WIB memberi kepastian kapan job berjalan                                                                  | Diterapkan. Perlu konfirmasi owner                                       |
+| Kode | Topik | Alternatif | Pilihan | Alasan | Status |
+|---|---|---|---|---|---|
+| D-A | Identitas tenant | (a) tenant baru per registrasi seperti migrasi lama. (b) tenant master, dipakai ulang berdasarkan email. (c) unique global pada `tenants.email` | (b) | (a) menyebabkan data ganda dan riwayat terputus. (c) gagal jika satu orang menjalankan dua usaha dengan email yang sama | Diputuskan owner (SRS butir 32) |
+| D-B | Kewajiban pada H-7 | (a) total tagihan, lunas penuh. (b) hanya nilai DP untuk paket DP | (a) sebagai default | BR-TEN-CAN-01 memakai kata "belum lunas". (a) lebih konservatif karena tidak melindungi tenant yang hanya membayar DP | Diputuskan owner (Q1, SRS butir 29): pelunasan penuh. Cukup ganti fungsi `required_amount_at_deadline` jika keputusan berubah |
+| D-C | Status alokasi stand | (a) kolom tersimpan `stand_allocation_status`. (b) turunan dari `registration_status` dan pembayaran | (a) | Status "ditahan" dan "dikunci" berbeda, dan keduanya perlu jejak waktu. Turunan tidak bisa membedakan keduanya tanpa join ke pembayaran | Diterapkan |
+| D-D | Tipe tanggal event | (a) `timestamptz` seperti ERD lama. (b) `date` untuk tanggal mulai dan selesai | (b) | Event berlangsung per hari kalender WIB. `timestamptz` menimbulkan masalah batas hari saat ditampilkan | Diterapkan. Perbedaan dengan ERD lama dicatat di bagian 12 |
+| D-E | Otorisasi permission | (a) delegasi: basic admin memberi permission miliknya (SRS 7.3 butir 10). (b) ketat: hanya super admin | (b) | Butir 9 dan 10 SRS saling bertentangan (T5). (b) paling aman sampai owner memutuskan | Diputuskan owner (Q4, SRS butir 31): ketat. Trigger `guard_admin_permissions` mengikuti keputusan ini |
+| D-F | Tipe status dan kategori | (a) native enum PostgreSQL untuk semua. (b) native enum untuk kategori stabil, CHECK untuk status | (b) | Status sering berubah dan dijaga trigger transisi. CHECK lebih mudah dimigrasi daripada `ALTER TYPE ... ADD VALUE` | Diterapkan, sesuai ERD lama |
+| D-G | Transisi `registration_status` | (a) hanya yang tertulis di SRS 8.6. (b) transisi tambahan yang masuk akal | (b) | SRS tidak merinci transisi registrasi. Tanpa definisi, trigger tidak punya dasar | Disetujui owner (Q7, SRS butir 34). Lihat fungsi `enforce_registration_transition` |
+| D-H | Pengubahan status penting | (a) izinkan UPDATE langsung dengan RLS. (b) wajibkan fungsi resmi | (b) | Admin dengan `registration.update` bisa mengonfirmasi tanpa pembayaran terverifikasi jika (a) | Diterapkan lewat flag `app.rpc` |
+| D-I | Email unik untuk registrasi batal | (a) literal, berlaku juga untuk batal. (b) hanya untuk status aktif | (a) sebagai default | Mengikuti SRS 8.4 butir 5. (b) memungkinkan daftar ulang | Diputuskan owner (Q3, SRS butir 30): literal |
+| D-J | Panjang kode registrasi | (a) 8 karakter (ERD lama). (b) 10 karakter | (b) | Mengurangi risiko tebakan (T14) | Diterapkan |
+| D-K | Jendela pembatalan H-7 tepat | (a) anggap masuk ke jendela 1 sampai 6 hari. (b) tolak sampai ada keputusan | (b) | Menebak aturan bisnis lebih berbahaya daripada menolak | Diterapkan. Masih terbuka (SRS butir 38): jendela tepat H-7 untuk tenant belum dijawab |
+| D-L | Batas waktu H-7 | (a) 00:00 WIB pada tanggal H-7. (b) 23:59 WIB pada tanggal H-7 | (a) | Pemeriksaan harian pada 00:00 WIB memberi kepastian kapan job berjalan | Diterapkan. Dikonfirmasi owner (Q2, SRS butir 29) |
 
 ---
 
@@ -1389,32 +1389,32 @@ Bagian ini mencatat pilihan yang saya ambil, alternatif yang ditolak, dan alasan
 
 Tabel ini membandingkan desain ini dengan ERD lama dan migrasi yang disebut di dalamnya. Kolom dampak migrasi menjelaskan pekerjaan yang harus dilakukan jika database yang sudah berjalan ingin dipindahkan ke desain ini. Desain ini tidak boleh langsung menimpa database produksi.
 
-| Topik                       | ERD lama atau migrasi                             | Desain ini                                                                                 | Dampak migrasi                                                                    |
-| --------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| Identitas tenant            | Satu TENANT baru per registrasi                   | TENANT master, dipakai ulang per email (D-A)                                               | Lakukan dedupe data tenant yang sudah ada dan ubah `create_registration`          |
-| `tenant_type`               | Kolom di `event_registrations`                    | Pindah ke `tenants`                                                                        | Salin nilai ke `tenants`, lalu hapus kolom lama                                   |
-| Tanggal event               | `start_date` dan `end_date` bertipe `timestamptz` | Tipe `date`                                                                                | `ALTER COLUMN ... TYPE date USING (start_date AT TIME ZONE 'Asia/Jakarta')::date` |
-| Kuota                       | Boleh NULL                                        | NOT NULL, CHECK `>= 0`                                                                     | Isi nilai untuk baris NULL sebelum constraint dibuat                              |
-| Mode alokasi                | Tidak ada                                         | Kolom `allocation_type` baru                                                               | Isi sesuai event yang sudah memakai stand                                         |
-| Batas pendaftaran           | Opsional                                          | NOT NULL                                                                                   | Isi untuk baris yang kosong                                                       |
-| Venue registrasi            | Tidak ada                                         | Kolom `venue_id` dengan FK komposit                                                        | Isi dari `events.venue_id`, lalu buat constraint                                  |
-| Kode registrasi             | 8 karakter                                        | 10 karakter, CHECK `^MGS-[A-Z0-9]{10}$`                                                    | Kode lama tidak lolos CHECK baru. Pilih regenerasi atau pelonggaran sementara     |
-| Status alokasi stand        | Tidak ada                                         | `stand_allocation_status`                                                                  | Isi `held`, `allocated`, atau `released` sesuai status registrasi dan pembayaran  |
-| Pembatalan                  | Hanya status dan audit                            | Kolom `cancellation_window`, `cancelled_at`, `cancellation_reason`, `replacement_required` | Kolom baru bernilai NULL. Isi dari audit log jika diperlukan                      |
-| Pengganti                   | Tidak ada                                         | `replaces_registration_id` (USULAN)                                                        | Kolom baru bernilai NULL                                                          |
-| Penjadwalan admin           | `assigned_by` boleh NULL                          | NOT NULL                                                                                   | Pastikan semua baris punya pemberi                                                |
-| Kategori bisnis tenant      | `handmade`                                        | `handmade_product` (sesuai SRS 13.2)                                                       | `UPDATE` nilai lama                                                               |
-| Permission                  | 23 dari SRS 7.2                                   | 29 (enam USULAN)                                                                           | Tambah enam baris baru                                                            |
-| Permission refund           | `payment.verify`                                  | `payment.refund` (USULAN)                                                                  | Ubah policy dan fungsi                                                            |
-| Personel publik             | Tidak ada                                         | Tabel `company_personnel` (USULAN)                                                         | Tabel baru, isi dengan data yang disetujui                                        |
-| `portfolios.event_date`     | Waktu                                             | Tipe `date`                                                                                | `ALTER COLUMN ... TYPE date`                                                      |
-| Kolom personel              | Tidak ada                                         | `job_title` (bukan `position`, agar tidak bertabrakan dengan keyword)                      | Hanya berlaku untuk tabel baru                                                    |
-| Audit inquiry               | Tidak ada trigger                                 | Trigger `audit_row_change` ditambahkan                                                     | Berlaku mulai migrasi baru                                                        |
-| Detail audit                | Snapshot baris lengkap                            | Kolom PII dikeluarkan                                                                      | Log lama tidak diubah. Tinjau dengan owner apakah perlu dibersihkan               |
-| Riwayat pembayaran          | Trigger ubah dan hapus ditolak                    | Trigger `forbid_mutation` juga untuk `payment_status_history`                              | Tambah trigger                                                                    |
-| Konfirmasi registrasi       | `UPDATE` langsung diizinkan dengan RLS            | Hanya lewat fungsi (flag `app.rpc`)                                                        | Ubah aplikasi agar memanggil RPC                                                  |
-| Verifikasi ulang pembayaran | Tidak diperiksa                                   | Status harus `submitted`                                                                   | Tidak ada dampak data. Hanya perilaku fungsi                                      |
-| Views turunan               | Tidak ada                                         | `v_registration_financials`, `v_event_capacity`, `public_company_personnel`                | View baru                                                                         |
+| Topik | ERD lama atau migrasi | Desain ini | Dampak migrasi |
+|---|---|---|---|
+| Identitas tenant | Satu TENANT baru per registrasi | TENANT master, dipakai ulang per email (D-A) | Lakukan dedupe data tenant yang sudah ada dan ubah `create_registration` |
+| `tenant_type` | Kolom di `event_registrations` | Pindah ke `tenants` | Salin nilai ke `tenants`, lalu hapus kolom lama |
+| Tanggal event | `start_date` dan `end_date` bertipe `timestamptz` | Tipe `date` | `ALTER COLUMN ... TYPE date USING (start_date AT TIME ZONE 'Asia/Jakarta')::date` |
+| Kuota | Boleh NULL | NOT NULL, CHECK `>= 0` | Isi nilai untuk baris NULL sebelum constraint dibuat |
+| Mode alokasi | Tidak ada | Kolom `allocation_type` baru | Isi sesuai event yang sudah memakai stand |
+| Batas pendaftaran | Opsional | NOT NULL | Isi untuk baris yang kosong |
+| Venue registrasi | Tidak ada | Kolom `venue_id` dengan FK komposit | Isi dari `events.venue_id`, lalu buat constraint |
+| Kode registrasi | 8 karakter | 10 karakter, CHECK `^MGS-[A-Z0-9]{10}$` | Kode lama tidak lolos CHECK baru. Pilih regenerasi atau pelonggaran sementara |
+| Status alokasi stand | Tidak ada | `stand_allocation_status` | Isi `held`, `allocated`, atau `released` sesuai status registrasi dan pembayaran |
+| Pembatalan | Hanya status dan audit | Kolom `cancellation_window`, `cancelled_at`, `cancellation_reason`, `replacement_required` | Kolom baru bernilai NULL. Isi dari audit log jika diperlukan |
+| Pengganti | Tidak ada | `replaces_registration_id` (USULAN) | Kolom baru bernilai NULL |
+| Penjadwalan admin | `assigned_by` boleh NULL | NOT NULL | Pastikan semua baris punya pemberi |
+| Kategori bisnis tenant | `handmade` | `handmade_product` (sesuai SRS 13.2) | `UPDATE` nilai lama |
+| Permission | 23 dari SRS 7.2 | 29 (enam USULAN) | Tambah enam baris baru |
+| Permission refund | `payment.verify` | `payment.refund` (USULAN) | Ubah policy dan fungsi |
+| Personel publik | Tidak ada | Tabel `company_personnel` (USULAN) | Tabel baru, isi dengan data yang disetujui |
+| `portfolios.event_date` | Waktu | Tipe `date` | `ALTER COLUMN ... TYPE date` |
+| Kolom personel | Tidak ada | `job_title` (bukan `position`, agar tidak bertabrakan dengan keyword) | Hanya berlaku untuk tabel baru |
+| Audit inquiry | Tidak ada trigger | Trigger `audit_row_change` ditambahkan | Berlaku mulai migrasi baru |
+| Detail audit | Snapshot baris lengkap | Kolom PII dikeluarkan | Log lama tidak diubah. Tinjau dengan owner apakah perlu dibersihkan |
+| Riwayat pembayaran | Trigger ubah dan hapus ditolak | Trigger `forbid_mutation` juga untuk `payment_status_history` | Tambah trigger |
+| Konfirmasi registrasi | `UPDATE` langsung diizinkan dengan RLS | Hanya lewat fungsi (flag `app.rpc`) | Ubah aplikasi agar memanggil RPC |
+| Verifikasi ulang pembayaran | Tidak diperiksa | Status harus `submitted` | Tidak ada dampak data. Hanya perilaku fungsi |
+| Views turunan | Tidak ada | `v_registration_financials`, `v_event_capacity`, `public_company_personnel` | View baru |
 
 **Usulan yang belum diterapkan.** FK opsional `portfolios.event_id` ke `events` belum dibuat. SRS tidak mewajibkannya. Galeri dokumentasi per portfolio juga belum dimodelkan karena SRS hanya menyebut `cover_image`, sedangkan kata "dokumentasi" berbentuk jamak.
 
@@ -1422,36 +1422,45 @@ Tabel ini membandingkan desain ini dengan ERD lama dan migrasi yang disebut di d
 
 ## 12. Gap, pertanyaan terbuka, dan tindak lanjut
 
-### 12.1 Pertanyaan untuk owner
+### 12.1 Status pertanyaan owner
 
-Pertanyaan ini perlu dijawab sebelum migrasi produksi dibuat. Setiap jawaban yang berbeda dari rekomendasi di bagian 10 cukup mengubah satu fungsi atau satu trigger.
+Q1 sampai Q10 sudah dijawab owner pada 29 Desember 2026. Setiap jawaban dicatat di SRS 1.3.0 bagian 19 butir 29 sampai 38.
 
-| No  | Pertanyaan                                                                                               | Dampak jika berbeda dari rekomendasi       |
-| --- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Q1  | Pada H-7, apakah tenant wajib lunas penuh atau cukup DP? (T1, D-B)                                       | Ubah `required_amount_at_deadline`         |
-| Q2  | Apa jendela pembatalan pada tepat H-7, dan pada hari loading atau setelahnya? (T7)                       | Ubah `cancel_registration`                 |
-| Q3  | Apakah tenant yang sudah dibatalkan boleh mendaftar ulang dengan email yang sama? (T8, D-I)              | Ubah indeks unik email menjadi partial     |
-| Q4  | Apakah basic admin boleh memberi permission yang dimilikinya? (T5, D-E)                                  | Ubah trigger `guard_admin_permissions`     |
-| Q5  | Apakah dua tenant dengan email sama dianggap satu usaha? (D-A)                                           | Ubah logika reuse di `create_registration` |
-| Q6  | Venue mana yang benar: SRS atau memori proyek? (T10)                                                     | Data seed                                  |
-| Q7  | Apakah status `submitted` dipakai untuk pendaftaran yang belum diterima admin? (T9)                      | Ubah default kolom dan transisi            |
-| Q8  | Apakah enam permission USULAN disetujui?                                                                 | Ubah seed dan policy                       |
-| Q9  | Apakah loading boleh terjadi pada hari yang sama dengan `start_date`?                                    | Ubah CHECK `events_loading_chk`            |
-| Q10 | Apakah kode registrasi boleh berubah ke 10 karakter, dan bagaimana kode lama ditangani? (T14, bagian 11) | Migrasi dan regex CHECK                    |
+| No | Pertanyaan | Jawaban owner | Tindak lanjut |
+|---|---|---|---|
+| Q1 | H-7: lunas penuh atau DP | Pelunasan penuh | SRS butir 29. Migrasi 20261229150000 |
+| Q2 | Jendela pembatalan tepat H-7 | Total tagihan lunas penuh pada H-7 | SRS butir 29. Jendela pembatalan oleh tenant tepat H-7 masih terbuka (SRS butir 38) |
+| Q3 | Email unik untuk registrasi batal | Literal, berlaku juga untuk batal | SRS butir 30. Sudah di indeks `event_registrations_event_email_unique` |
+| Q4 | Basic admin memberi permission | Hanya super admin | SRS butir 31. Trigger `guard_admin_permissions` |
+| Q5 | Dua tenant dengan email sama | Tenant master, dipakai ulang berdasarkan email | SRS butir 32 |
+| Q6 | Venue yang benar | Kedua daftar valid | SRS butir 33. Nama dan alamat venue tambahan perlu dilengkapi sebelum seed |
+| Q7 | Status `submitted` dan transisi (T9) | Usulan T9 disetujui | SRS butir 34. Migrasi 20261229150000 |
+| Q8 | Enam permission usulan | Setuju | SRS butir 35. Migrasi 20261229120000 |
+| Q9 | Loading pada hari yang sama dengan `start_date` | Boleh | SRS butir 36. CHECK `events_loading_chk` |
+| Q10 | Format kode registrasi | Sesuai usulan (10 karakter) | SRS butir 37. Migrasi 20261229150000 |
+
+### 12.1a Pertanyaan baru yang masih terbuka
+
+| No | Pertanyaan | Dampak |
+|---|---|---|
+| R1 | Jendela pembatalan oleh tenant tepat pada H-7 (SRS butir 38) | Fungsi `cancel_registration` tetap menolak kasus ini |
+| R2 | Jam eksekusi job auto-cancel. Prod berjalan `0 1 * * *` (01:00 UTC, 08:00 WIB). Keputusan D-L menetapkan 00:00 WIB | Pemeriksaan tetap pada tanggal WIB yang sama, tetapi waktu eksekusi berbeda |
+| R3 | Registrasi tanpa nilai tagihan (`agreed_fee_amount` NULL) | Migrasi mempertahankan perilaku prod: dilewati dan dicatat. DDL v2 membatalkannya. Perlu keputusan |
+| R4 | Nama dan alamat venue dari memori proyek (Wisma Kodel September, Menara Duta) | Diperlukan sebelum data awal venue dimasukkan |
 
 ### 12.2 Gap teknis yang belum tertutup
 
-| No  | Gap                                                                       | Dampak                                                                           | Rencana                                                                       |
-| --- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| G1  | Login dan logout belum masuk `activity_logs` (T13)                        | FR-AUD-001 belum terpenuhi                                                       | Gunakan Supabase Auth hook atau RPC `log_auth_event` yang dipanggil klien     |
-| G2  | Pembuatan akun Basic Admin oleh super admin belum punya fungsi di DDL     | Alur FR-ADM-003 belum lengkap                                                    | Edge Function dengan Auth Admin API, lalu insert `admin_profiles`             |
-| G3  | Penjadwalan `auto_cancel_unpaid_registrations` belum dikonfigurasi di DDL | Job tidak berjalan otomatis                                                      | `SELECT cron.schedule(...)` pada 00:00 WIB dengan zona waktu cron yang sesuai |
-| G4  | Turnstile, honeypot, dan rate limit belum diverifikasi                    | FR-PUB-008 belum terukur                                                         | Edge Function dan pengujian tersendiri                                        |
-| G5  | RLS Storage bucket dari migrasi 0003 belum diverifikasi ulang             | Bukti pembayaran belum terbukti privat                                           | Pengujian terpisah dengan akses anon                                          |
-| G6  | Konkurensi pendaftaran paralel belum diuji dengan beban                   | Penguncian baris secara logika sudah ada, tetapi belum dibuktikan di bawah beban | Uji beban dengan banyak koneksi paralel                                       |
-| G7  | `rate_limit_hits` belum punya RLS tersendiri dalam DDL ini                | Tabel bisa terbaca klien jika grant default aktif                                | Tambahkan `ENABLE ROW LEVEL SECURITY` tanpa policy                            |
-| G8  | Seed venue, event, dan stand belum dibuat                                 | Data awal dari SRS 13 belum masuk                                                | Tunggu Q6                                                                     |
-| G9  | Edge Function yang mengurus nomor WhatsApp admin dari konfigurasi         | Di luar cakupan database                                                         | Konfigurasi di environment, bukan di kode                                     |
+| No | Gap | Dampak | Rencana |
+|---|---|---|---|
+| G1 | Login dan logout belum masuk `activity_logs` (T13) | FR-AUD-001 belum terpenuhi | Gunakan Supabase Auth hook atau RPC `log_auth_event` yang dipanggil klien |
+| G2 | Pembuatan akun Basic Admin oleh super admin belum punya fungsi di DDL | Alur FR-ADM-003 belum lengkap | Edge Function dengan Auth Admin API, lalu insert `admin_profiles` |
+| G3 | Penjadwalan `auto_cancel_unpaid_registrations` belum dikonfigurasi di DDL | Job tidak berjalan otomatis | `SELECT cron.schedule(...)` pada 00:00 WIB dengan zona waktu cron yang sesuai |
+| G4 | Turnstile, honeypot, dan rate limit belum diverifikasi | FR-PUB-008 belum terukur | Edge Function dan pengujian tersendiri |
+| G5 | RLS Storage bucket dari migrasi 0003 belum diverifikasi ulang | Bukti pembayaran belum terbukti privat | Pengujian terpisah dengan akses anon |
+| G6 | Konkurensi pendaftaran paralel belum diuji dengan beban | Penguncian baris secara logika sudah ada, tetapi belum dibuktikan di bawah beban | Uji beban dengan banyak koneksi paralel |
+| G7 | `rate_limit_hits` belum punya RLS tersendiri dalam DDL ini | Tabel bisa terbaca klien jika grant default aktif | Tambahkan `ENABLE ROW LEVEL SECURITY` tanpa policy |
+| G8 | Seed venue, event, dan stand belum dibuat | Data awal dari SRS 13 belum masuk | Lengkapi nama dan alamat venue (R4), lalu buat seed |
+| G9 | Edge Function yang mengurus nomor WhatsApp admin dari konfigurasi | Di luar cakupan database | Konfigurasi di environment, bukan di kode |
 
 ### 12.3 Catatan tentang dokumen lama
 
@@ -1467,19 +1476,19 @@ Skrip DDL dimuat ke **PostgreSQL 17.5** menggunakan PGlite 0.3.16, yaitu build W
 
 ### 13.2 Hasil
 
-| Kelompok  | Cakupan                                                      | Jumlah | Hasil                 |
-| --------- | ------------------------------------------------------------ | ------ | --------------------- |
-| A         | Otorisasi admin dan permission                               | 9      | 9 lolos               |
-| B         | Venue, stand, dan event (constraint dan transisi)            | 5      | 5 lolos               |
-| C         | Registrasi: email, stand, kuota, venue                       | 12     | 12 lolos              |
-| D         | Pembayaran: verifikasi, penolakan, riwayat, lock status      | 11     | 11 lolos              |
-| E         | Refund: aturan event, batas nilai, permission, view keuangan | 6      | 6 lolos               |
-| F         | Pembatalan: jendela, kuota, pengganti, pelepasan stand       | 8      | 8 lolos               |
-| G         | Auto-cancel H-7 dan audit                                    | 7      | 7 lolos               |
-| H         | Append-only dan privasi audit                                | 3      | 3 lolos               |
-| I         | Personel publik dan persetujuan telepon                      | 4      | 4 lolos               |
-| J         | RLS untuk anon, basic, dan super admin                       | 5      | 5 lolos               |
-| **Total** |                                                              | **70** | **70 lolos, 0 gagal** |
+| Kelompok | Cakupan | Jumlah | Hasil |
+|---|---|---|---|
+| A | Otorisasi admin dan permission | 9 | 9 lolos |
+| B | Venue, stand, dan event (constraint dan transisi) | 5 | 5 lolos |
+| C | Registrasi: email, stand, kuota, venue | 12 | 12 lolos |
+| D | Pembayaran: verifikasi, penolakan, riwayat, lock status | 11 | 11 lolos |
+| E | Refund: aturan event, batas nilai, permission, view keuangan | 6 | 6 lolos |
+| F | Pembatalan: jendela, kuota, pengganti, pelepasan stand | 8 | 8 lolos |
+| G | Auto-cancel H-7 dan audit | 7 | 7 lolos |
+| H | Append-only dan privasi audit | 3 | 3 lolos |
+| I | Personel publik dan persetujuan telepon | 4 | 4 lolos |
+| J | RLS untuk anon, basic, dan super admin | 5 | 5 lolos |
+| **Total** | | **70** | **70 lolos, 0 gagal** |
 
 Angka 70 mencakup langkah persiapan yang juga berupa pemeriksaan (misalnya G00 dan F05). Log lengkap ada di luar dokumen ini.
 
@@ -1500,10 +1509,10 @@ SVG dirender ke PNG dengan cairosvg untuk memeriksa tumpang tindih antar bentuk.
 
 ## 14. Berkas
 
-| Berkas                           | Isi                                                        |
-| -------------------------------- | ---------------------------------------------------------- |
-| `ERD_MGS_EVENT_ORGANIZER.svg`    | Diagram Chen. Dapat dibuka di browser atau editor SVG      |
+| Berkas | Isi |
+|---|---|
+| `ERD_MGS_EVENT_ORGANIZER.svg` | Diagram Chen. Dapat dibuka di browser atau editor SVG |
 | `ERD_MGS_EVENT_ORGANIZER.drawio` | Diagram Chen dengan elemen native draw.io yang bisa diedit |
-| `ERD_MGS_EVENT_ORGANIZER.md`     | Dokumen ini, termasuk DDL lengkap pada bagian 8            |
+| `ERD_MGS_EVENT_ORGANIZER.md` | Dokumen ini, termasuk DDL lengkap pada bagian 8 |
 
 Diagram SVG dan draw.io dihasilkan dari sumber yang sama, sehingga keduanya selalu sejalan. Jika struktur berubah, perbarui sumber dan hasilkan ulang kedua berkas.
