@@ -312,7 +312,7 @@ CREATE TABLE tenants (
   email                 text NOT NULL CHECK (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
   phone                 text NOT NULL CHECK (phone ~ '^\+?[0-9]{8,15}$'),
   business_category     text NOT NULL CHECK (business_category IN
-                        ('fashion', 'food_beverage', 'multi_product', 'beauty', 'accessories', 'handmade_product')),
+                        ('fashion', 'food_beverage', 'multi_product', 'beauty', 'accessories', 'handmade')),
   business_description  text,
   address               text NOT NULL CHECK (btrim(address) <> ''),
   tenant_status         text NOT NULL DEFAULT 'submitted'
@@ -1403,7 +1403,7 @@ Tabel ini membandingkan desain ini dengan ERD lama dan migrasi yang disebut di d
 | Pembatalan | Hanya status dan audit | Kolom `cancellation_window`, `cancelled_at`, `cancellation_reason`, `replacement_required` | Kolom baru bernilai NULL. Isi dari audit log jika diperlukan |
 | Pengganti | Tidak ada | `replaces_registration_id` (USULAN) | Kolom baru bernilai NULL |
 | Penjadwalan admin | `assigned_by` boleh NULL | NOT NULL | Pastikan semua baris punya pemberi |
-| Kategori bisnis tenant | `handmade` | `handmade_product` (sesuai SRS 13.2) | `UPDATE` nilai lama |
+| Kategori bisnis tenant | `handmade` | `handmade` (tidak berubah, sesuai SRS 19 butir 26 dan prod) | Tidak ada |
 | Permission | 23 dari SRS 7.2 | 29 (enam USULAN) | Tambah enam baris baru |
 | Permission refund | `payment.verify` | `payment.refund` (USULAN) | Ubah policy dan fungsi |
 | Personel publik | Tidak ada | Tabel `company_personnel` (USULAN) | Tabel baru, isi dengan data yang disetujui |
@@ -1424,7 +1424,7 @@ Tabel ini membandingkan desain ini dengan ERD lama dan migrasi yang disebut di d
 
 ### 12.1 Status pertanyaan owner
 
-Q1 sampai Q10 sudah dijawab owner pada 29 Desember 2026. Setiap jawaban dicatat di SRS 1.3.0 bagian 19 butir 29 sampai 38.
+Q1 sampai Q10 sudah dijawab owner pada 29 Desember 2026. R2, R3, dan R5 juga sudah diputuskan (SRS butir 39 sampai 41). Setiap jawaban dicatat di SRS 1.3.0 bagian 19 butir 29 sampai 38.
 
 | No | Pertanyaan | Jawaban owner | Tindak lanjut |
 |---|---|---|---|
@@ -1444,9 +1444,10 @@ Q1 sampai Q10 sudah dijawab owner pada 29 Desember 2026. Setiap jawaban dicatat 
 | No | Pertanyaan | Dampak |
 |---|---|---|
 | R1 | Jendela pembatalan oleh tenant tepat pada H-7 (SRS butir 38) | Fungsi `cancel_registration` tetap menolak kasus ini |
-| R2 | Jam eksekusi job auto-cancel. Prod berjalan `0 1 * * *` (01:00 UTC, 08:00 WIB). Keputusan D-L menetapkan 00:00 WIB | Pemeriksaan tetap pada tanggal WIB yang sama, tetapi waktu eksekusi berbeda |
-| R3 | Registrasi tanpa nilai tagihan (`agreed_fee_amount` NULL) | Migrasi mempertahankan perilaku prod: dilewati dan dicatat. DDL v2 membatalkannya. Perlu keputusan |
-| R4 | Nama dan alamat venue dari memori proyek (Wisma Kodel September, Menara Duta) | Diperlukan sebelum data awal venue dimasukkan |
+| R2 | Jam eksekusi job auto-cancel | Diputuskan owner: 00:00 WIB (SRS butir 39). Migrasi 20261229150000 menjadwalkan ulang ke `0 17 * * *` (17:00 UTC) |
+| R3 | Registrasi tanpa nilai tagihan (`agreed_fee_amount` NULL) | Diputuskan owner: dilewati dan dicatat, sesuai rekomendasi (SRS butir 40) |
+| R4 | Nama dan alamat venue dari memori proyek (Wisma Kodel September, Menara Duta) | Diperlukan sebelum data awal venue dimasukkan. Belum dijawab |
+| R5 | Upload bukti: admin mana yang boleh | Diputuskan owner: semua admin aktif, super admin dan basic admin (SRS butir 41). Migrasi 20261229150000 mengganti policy upload |
 
 ### 12.2 Gap teknis yang belum tertutup
 
