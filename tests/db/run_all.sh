@@ -2,10 +2,11 @@
 # Menjalankan seluruh migrasi, seed, dan uji database MG'S EO pada PostgreSQL biasa (lokal/Docker).
 # Setiap uji berjalan di database baru yang bersih.
 #
-# Pemakaian (contoh PostgreSQL 17 di Docker):
-#   PGHOST=localhost PGPORT=5433 PGUSER=postgres PGPASSWORD=pw ./tests/db/run_all.sh
+# Pemakaian (contoh PostgreSQL 17 lokal):
+#   PGHOST=localhost PGPORT=5432 PGUSER=postgres PGPASSWORD=pw ./tests/db/run_all.sh
 #
-# Stub (schema auth/storage) hanya untuk PostgreSQL biasa. Supabase sudah menyediakannya.
+# Stub (schema auth, storage, dan riwayat migrasi) hanya untuk PostgreSQL biasa.
+# Supabase sudah menyediakannya.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -16,6 +17,13 @@ STUBS="$TESTS/stubs"
 LOGDIR="${LOGDIR:-/tmp/mgs_db_logs}"
 mkdir -p "$LOGDIR"
 echo "Koneksi: user=${PGUSER:-<default OS user>} host=${PGHOST:-<default>} port=${PGPORT:-<default>}"
+
+# Urutan stub wajib: auth, storage, lalu riwayat migrasi (sebelum migrasi pertama).
+STUB_FILES=(
+  "$STUBS/00_auth_stub.sql"
+  "$STUBS/00b_storage_stub.sql"
+  "$STUBS/00c_migrations_stub.sql"
+)
 
 fail=0
 
@@ -32,8 +40,7 @@ build_db() {
 }
 
 echo "== 1. Migrasi + seed (uji bangun)"
-if build_db mgs_build "$STUBS/00_auth_stub.sql" "$STUBS/00b_storage_stub.sql" \
-     "$MIG"/*.sql "$SEED"; then
+if build_db mgs_build "${STUB_FILES[@]}" "$MIG"/*.sql "$SEED"; then
   echo "   OK: semua migrasi dan seed berhasil"
 else
   echo "   MIGRASI GAGAL"; exit 1
@@ -45,8 +52,7 @@ run_test() {
   if [ ! -f "$file" ]; then
     echo "== $name: FILE TIDAK ADA: $file"; fail=1; return
   fi
-  build_db "mgs_$name" "$STUBS/00_auth_stub.sql" "$STUBS/00b_storage_stub.sql" \
-    "$MIG"/*.sql "$SEED" || { fail=1; return; }
+  build_db "mgs_$name" "${STUB_FILES[@]}" "$MIG"/*.sql "$SEED" || { fail=1; return; }
   if ! psql -X -q -d "mgs_$name" -f "$file" > "$LOGDIR/$name.log" 2>&1; then
     echo "== $name: psql keluar dengan error (lihat $LOGDIR/$name.log)"
     # 0001 sengaja memicu error; jangan dihitung sebagai kegagalan di sini
