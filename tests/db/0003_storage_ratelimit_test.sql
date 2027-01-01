@@ -68,11 +68,14 @@ insert into public.venues
 values
   ('11111111-1111-1111-1111-111111111111', 'Graha Arda', 'Jl. A');
 insert into public.events
-  (id,name,slug,start_date,end_date,loading_at,venue_id,category,quota,event_status)
+  (id,name,slug,start_date,end_date,loading_at,venue_id,category,quota,event_status,registration_deadline)
 values
-  ('33333333-3333-3333-3333-333333333301', 'Bazaar', 'bz', now(), now()+interval
-'2 days',now
-()+interval '30 days','11111111-1111-1111-1111-111111111111','bazaar',10,'published');
+  ('33333333-3333-3333-3333-333333333301', 'Bazaar', 'bz',
+   (now() at time zone 'Asia/Jakarta')::date + 30,
+   (now() at time zone 'Asia/Jakarta')::date + 32,
+   now() + interval '29 days',
+   '11111111-1111-1111-1111-111111111111', 'bazaar', 10, 'published',
+   now() + interval '20 days');
 select set_config('test.reg_id', (select out_registration_id::text
   from public.create_registration('33333333-3333-3333-3333-333333333301','individual','Ani','Ani','ani@x','1','beauty','d','a',null)), false);
 select current_setting('test.reg_id') as rid;
