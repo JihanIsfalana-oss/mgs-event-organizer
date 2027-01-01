@@ -6,7 +6,7 @@
 | Target database | PostgreSQL 17 (Supabase) |
 | Sumber kebutuhan | SRS v1.2.9 (25 Desember 2026) |
 | Rujukan pembanding | ERD_MGS_EVENT_ORGANIZER_UPDATED.md dan file .drawio lama |
-| Tanggal dokumen | 29 Desember 2026 |
+| Tanggal dokumen | 1 Januari 2027 |
 | Status | Draf teknis untuk review owner dan tim pengembang |
 | Berkas terkait | ERD_MGS_EVENT_ORGANIZER.svg, ERD_MGS_EVENT_ORGANIZER.drawio, ERD_MGS_EVENT_ORGANIZER.md |
 
@@ -1382,6 +1382,7 @@ Bagian ini mencatat pilihan yang saya ambil, alternatif yang ditolak, dan alasan
 | D-J | Panjang kode registrasi | (a) 8 karakter (ERD lama). (b) 10 karakter | (b) | Mengurangi risiko tebakan (T14) | Diterapkan |
 | D-K | Jendela pembatalan H-7 tepat | (a) anggap masuk ke jendela 1 sampai 6 hari. (b) tolak sampai ada keputusan | (b) | Menebak aturan bisnis lebih berbahaya daripada menolak | Diterapkan. Masih terbuka (SRS butir 38): jendela tepat H-7 untuk tenant belum dijawab |
 | D-L | Batas waktu H-7 | (a) 00:00 WIB pada tanggal H-7. (b) 23:59 WIB pada tanggal H-7 | (a) | Pemeriksaan harian pada 00:00 WIB memberi kepastian kapan job berjalan | Diterapkan. Dikonfirmasi owner (Q2, SRS butir 29) |
+| D-M | Tipe tenant pada pendaftaran ulang | (a) perbarui tipe ke pendaftaran terbaru. (b) pertahankan tipe awal. (c) tolak jika berbeda | (b) | Tipe adalah atribut tenant master (SRS FR-TEN-001, butir 32). (a) membuat tipe tenant tidak stabil. (c) menghalangi tenant yang sama mendaftar untuk tipe berbeda | Disetujui owner (1 Januari 2027), SRS butir 44. Diimplementasikan di migrasi 20261229180000 |
 
 ---
 

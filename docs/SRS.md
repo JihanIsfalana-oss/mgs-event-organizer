@@ -8,9 +8,9 @@ Informasi Dokumen| Keterangan
 Nama Sistem| MG’S Event Organizer — Company Profile & Event Management System
 Nama Perusahaan| MG’S Event Organizer
 Identitas Brand| Majestic Grande (sesuai logo terlampir)
-Versi Dokumen| 1.3.1
+Versi Dokumen| 1.3.2
 Status| Revised Draft
-Tanggal Pembaruan| 30 Desember 2026
+Tanggal Pembaruan| 1 Januari 2027
 Standar Acuan| IEEE 29148-inspired SRS structure
 Database| PostgreSQL
 Backend Platform| Supabase
@@ -984,6 +984,7 @@ Atribut:
 - business_category
 - business_description
 - address
+- tenant_type (company atau individual, lihat bagian 19 butir 44)
 - tenant_status (lihat 8.6)
 - created_at
 - updated_at
@@ -992,7 +993,7 @@ Atribut:
 
 Menyimpan pendaftaran tenant untuk suatu event.
 
-Tipe tenant hanya perusahaan atau perorangan. Field formulir tetap (lihat bagian 19 butir 26).
+Tipe tenant dicatat pada tenants (lihat butir 6 dan bagian 19 butir 44). Field formulir tetap (lihat bagian 19 butir 26).
 
 Atribut:
 
@@ -1000,7 +1001,6 @@ Atribut:
 - event_id
 - tenant_id
 - registration_code
-- tenant_type (company atau individual)
 - contact_email
 - agreed_fee_amount (total biaya yang disepakati tenant dengan admin; disimpan sebagai numerik desimal, lihat bagian 19 butir 10)
 - payment_plan (full_payment atau down_payment_then_balance)
@@ -1729,7 +1729,7 @@ Node.js 18 sudah end-of-life| Tidak ada patch keamanan dari upstream| Pencatatan
 
 19. DECISION LOG AND PENDING CONFIRMATION
 
-Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item 10, 11, 12, 13, 15, 18, 20, 22, 23, 24, 26, 27, dan 28 diperbarui pada 25 Desember 2026. Item 10, 31, 34, 35, dan 29 sampai 38 diperbarui atau ditambahkan pada 29 Desember 2026. Item 33 dan 38 diperbarui, dan item 42 sampai 43 ditambahkan, pada 30 Desember 2026.
+Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item 10, 11, 12, 13, 15, 18, 20, 22, 23, 24, 26, 27, dan 28 diperbarui pada 25 Desember 2026. Item 10, 31, 34, 35, dan 29 sampai 38 diperbarui atau ditambahkan pada 29 Desember 2026. Item 33 dan 38 diperbarui, dan item 42 sampai 43 ditambahkan, pada 30 Desember 2026. Item 44 ditambahkan, pada 1 Januari 2027.
 
 1. **Dikonfirmasi** — Nama resmi perusahaan untuk kebutuhan administratif adalah MG’S Event Organizer.
 2. **Dikonfirmasi** — Majestic Grande merupakan kepanjangan resmi MG’S.
@@ -1775,6 +1775,7 @@ Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item 10
 41. **Dikonfirmasi owner (29 Desember 2026)** - Bukti pembayaran dan bukti produk dapat diunggah oleh semua admin aktif, yaitu super admin dan basic admin, tanpa syarat permission tambahan.
 42. **Dikonfirmasi owner (30 Desember 2026)** - Tenant yang sudah lunas lalu membatalkan pada hari H-7 sebelum loading kehilangan seluruh pembayaran yang telah diterima dan tidak wajib mencari pengganti. Konsekuensi ini merupakan bagian dari butir 38.
 43. **Dikonfirmasi owner (30 Desember 2026)** - Data awal venue Wisma Kodel September dan Menara Duta menggunakan alamat pada bagian 13.1a. Kota Wisma Kodel September adalah Jakarta Selatan. Kota Menara Duta adalah Jakarta Selatan.
+44. **Dikonfirmasi owner (1 Januari 2027)** - Tipe tenant (company atau individual) merupakan atribut tenant master dan disimpan di tabel tenants. Tipe ditetapkan saat tenant pertama kali dibuat berdasarkan email (butir 32). Pendaftaran ulang dengan email yang sama tidak mengubah tipe tenant yang sudah tersimpan. Registrasi tidak lagi menyimpan tipe tenant sendiri.
 
 Keputusan yang belum dikonfirmasi tidak boleh diimplementasikan sebagai aturan bisnis permanen.
 
@@ -1831,6 +1832,7 @@ Version| Date| Description
 1.2.9| 25 December 2026| Keputusan owner: alamat event (22), pemberi admin.manage dan permission.manage (23), Super Admin ALL ACCESS dan pengelolaan konten web (7.1, 7.3), formulir tanpa unggahan tenant dan bukti produk via WhatsApp (26), Node.js 18.20.8 (27), E2E di CI (28), timestamptz dan tampilan WIB (20), stand terkunci saat pembayaran terverifikasi dengan penahanan menunggu verifikasi (13); bootstrap Super Admin (24) via migration SQL dengan role diset manual, penahanan stand sampai H-7, nomor stand unik per gedung dan dapat dipakai ulang per event (13), tenggat pembayaran H-7 (10), definisi loading (11), reopen closed ke published (15), anti-spam Turnstile dan rate limit (18), desimal NUMERIC(14,2) (10), pengganti via WA (11), formulir tetap tanpa NIK/NPWP/unggahan dengan NPWP Robert untuk perusahaan (12, 26), reopen via event.update (15)
 1.3.0| 29 December 2026| Keputusan owner atas pertanyaan terbuka (bagian 19 butir 29 sampai 38): pelunasan penuh untuk pembatalan H-7 (29), email unik literal termasuk batal (30), hanya Super Admin memberi permission (31), tenant master dipakai ulang per email (32), kedua daftar venue valid (33), transisi registrasi disetujui (34), enam permission usulan disetujui (35), loading boleh sama dengan tanggal mulai (36), format kode registrasi 10 karakter (37), jendela pembatalan tenant tepat H-7 belum ditetapkan (38), jadwal auto-cancel 00:00 WIB (39), registrasi tanpa nilai tagihan dilewati dan dicatat (40), upload bukti oleh admin aktif (41)
 1.3.1| 30 December 2026| Penutupan butir 38 (jendela pembatalan H-7 tenant, BR-TEN-CAN-02 diperbarui); butir 42 (konsekuensi pembatalan H-7 untuk tenant lunas); butir 43 dan bagian 13.1a (alamat Gedung Lina final, Wisma Kodel September, dan Menara Duta); butir 33 diperbarui
+1.3.2| 1 January 2027| Tipe tenant pindah dari event_registrations ke tenants (8.2 butir 6 dan 7; bagian 19 butir 44)
 
 Appendix C — Technical Baseline
 
