@@ -46,7 +46,9 @@ else
   echo "   MIGRASI GAGAL"; exit 1
 fi
 
-# Setiap uji dijalankan di database bersih dengan urutan yang sama
+# Setiap uji dijalankan di database bersih dengan urutan yang sama.
+# Catatan: uji tidak memakai ON_ERROR_STOP, jadi psql tetap exit 0 walaupun ada SQL error.
+# Karena itu gerbang utama adalah hitungan ERROR mentah di log.
 run_test() {
   local name="$1" file="$2"
   if [ ! -f "$file" ]; then
@@ -63,12 +65,12 @@ run_test() {
   npass=$(grep -c 'NOTICE:  PASS' "$LOGDIR/$name.log")
   nerr=$(grep -c 'ERROR:' "$LOGDIR/$name.log")
   if [ "$name" = "0001" ]; then
-    # 0001 menguji lewat error yang disengaja (12 error = 11 kasus EXPECT FAIL, 1 kasus append-only dua kali).
-    # Harness PASS/FAIL belum dipakai di file ini; cocokkan jumlah error di bawah.
+    # 0001 menguji lewat error yang disengaja: 12 error dari 11 label EXPECT FAIL
+    # (kasus append-only menghasilkan dua error: update dan delete).
     echo "== $name: ERROR disengaja=$nerr (diharapkan 12) (log: $LOGDIR/$name.log)"
     [ "$nerr" -eq 12 ] || fail=1
   else
-    echo "== $name: PASS=$npass FAIL=$nfail (log: $LOGDIR/$name.log)"
+    echo "== $name: PASS=$npass FAIL=$nfail ERROR mentah=$nerr (log: $LOGDIR/$name.log)"
     if [ "$npass" -eq 0 ] && [ "$nfail" -eq 0 ]; then
       # Tidak ada satu pun hasil harness: uji tidak berjalan. Jangan dianggap lulus.
       echo "   HARNESS TIDAK BERJALAN. Error pertama di log:"
@@ -76,6 +78,12 @@ run_test() {
       fail=1
     fi
     [ "$nfail" -eq 0 ] || fail=1
+    # Gerbang baru: error mentah di luar harness tidak boleh lolos diam-diam.
+    if [ "$nerr" -ne 0 ]; then
+      echo "   ERROR MENTAH di luar harness: $nerr baris. Error pertama:"
+      grep -m 5 'ERROR:' "$LOGDIR/$name.log" | sed 's/^/   /'
+      fail=1
+    fi
   fi
 }
 
