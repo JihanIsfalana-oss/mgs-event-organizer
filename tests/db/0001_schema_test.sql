@@ -18,36 +18,36 @@ insert into public.events
 values
   ('33333333-3333-3333-3333-333333333331', 'Bazaar 1', 'bz-1', '2027-02-02 09:00+07', '2027-02-04 17:00+07', '2027-01-26 08:00+07', '11111111-1111-1111-1111-111111111111', 'bazaar', 100, '2027-01-20 00:00+07');
 insert into public.tenants
-  (id,business_name,contact_person,email)
+  (id,business_name,contact_person,email,tenant_type)
 values
-  ('44444444-4444-4444-4444-444444444441', 'Toko A', 'Ani', 'a@x');
+  ('44444444-4444-4444-4444-444444444441', 'Toko A', 'Ani', 'a@x', 'company');
 insert into public.tenants
-  (id,business_name,contact_person,email)
+  (id,business_name,contact_person,email,tenant_type)
 values
-  ('44444444-4444-4444-4444-444444444442', 'Toko B', 'Budi', 'b@x');
+  ('44444444-4444-4444-4444-444444444442', 'Toko B', 'Budi', 'b@x', 'individual');
 insert into public.event_registrations
-  (id,event_id,tenant_id,registration_code,tenant_type,contact_email,stand_id)
+  (id,event_id,tenant_id,registration_code,contact_email,stand_id)
 values
-  ('55555555-5555-5555-5555-555555555551', '33333333-3333-3333-3333-333333333331', '44444444-4444-4444-4444-444444444441', 'MGS-TEST000001', 'company', 'A@x', '22222222-2222-2222-2222-222222222221');
+  ('55555555-5555-5555-5555-555555555551', '33333333-3333-3333-3333-333333333331', '44444444-4444-4444-4444-444444444441', 'MGS-TEST000001', 'A@x', '22222222-2222-2222-2222-222222222221');
 select '--- EXPECT FAIL: duplicate email (case-insensitive)' as info;
 insert into public.event_registrations
-  (id,event_id,tenant_id,registration_code,tenant_type,contact_email)
+  (id,event_id,tenant_id,registration_code,contact_email)
 values
-  ('55555555-5555-5555-5555-555555555552', '33333333-3333-3333-3333-333333333331', '44444444-4444-4444-4444-444444444442', 'MGS-TEST000002', 'individual', 'a@x');
+  ('55555555-5555-5555-5555-555555555552', '33333333-3333-3333-3333-333333333331', '44444444-4444-4444-4444-444444444442', 'MGS-TEST000002', 'a@x');
 select '--- EXPECT FAIL: same stand, second active registration same event' as info;
 insert into public.event_registrations
-  (id,event_id,tenant_id,registration_code,tenant_type,contact_email,stand_id)
+  (id,event_id,tenant_id,registration_code,contact_email,stand_id)
 values
-  ('55555555-5555-5555-5555-555555555553', '33333333-3333-3333-3333-333333333331', '44444444-4444-4444-4444-444444444442', 'MGS-TEST000003', 'individual', 'b@x', '22222222-2222-2222-2222-222222222221');
+  ('55555555-5555-5555-5555-555555555553', '33333333-3333-3333-3333-333333333331', '44444444-4444-4444-4444-444444444442', 'MGS-TEST000003', 'b@x', '22222222-2222-2222-2222-222222222221');
 select '--- EXPECT OK: same stand, different event (timeline reuse)' as info;
 insert into public.events
   (id,name,slug,start_date,end_date,loading_at,venue_id,category,quota,registration_deadline)
 values
   ('33333333-3333-3333-3333-333333333332', 'Bazaar 2', 'bz-2', '2027-03-02 09:00+07', '2027-03-04 17:00+07', '2027-02-23 08:00+07', '11111111-1111-1111-1111-111111111111', 'bazaar', 100, '2027-02-20 00:00+07');
 insert into public.event_registrations
-  (id,event_id,tenant_id,registration_code,tenant_type,contact_email,stand_id)
+  (id,event_id,tenant_id,registration_code,contact_email,stand_id)
 values
-  ('55555555-5555-5555-5555-555555555554', '33333333-3333-3333-3333-333333333332', '44444444-4444-4444-4444-444444444442', 'MGS-TEST000004', 'individual', 'b@x', '22222222-2222-2222-2222-222222222221');
+  ('55555555-5555-5555-5555-555555555554', '33333333-3333-3333-3333-333333333332', '44444444-4444-4444-4444-444444444442', 'MGS-TEST000004', 'b@x', '22222222-2222-2222-2222-222222222221');
 select '--- EXPECT FAIL: illegal event transition draft->closed' as info;
 update public.events set event_status='closed' where id='33333333-3333-3333-3333-333333333331';
 select '--- EXPECT OK: draft->published, published->closed, closed->published (reopen)' as info;
