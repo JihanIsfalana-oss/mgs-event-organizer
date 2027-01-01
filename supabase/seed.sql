@@ -27,3 +27,28 @@ values
   ('audit.read', 'Membaca audit log')
 on conflict
 (permission_key) do nothing;
+
+-- Data awal venue (SRS bagian 13.1, 13.1a, butir 33 dan 43).
+-- Idempoten: aman dijalankan ulang. Tidak mengubah skema.
+insert into public.venues (venue_name, address, city, postal_code)
+select v.venue_name, v.address, v.city, v.postal_code
+from (values
+  ('Wisma Kodel September',
+   'Jl. H. R. Rasuna Said Kavling B4, RT. 10/RW. 7, Kuningan, Karet Kuningan, Kecamatan Setiabudi, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12910',
+   'Jakarta Selatan', '12910'),
+  ('Menara Duta',
+   'Jl. H. R. Rasuna Said Kav. B-9, Jakarta 12910',
+   'Jakarta Selatan', '12910'),
+  ('Gedung Lina',
+   'Jl. Haji R. Rasuna Said Kav. B 7, Setiabudi, Kuningan, Jakarta Selatan, 12910',
+   'Jakarta Selatan', '12910'),
+  ('Gedung Pertamina (Wisma Tugu)',
+   'Jl. H. R. Rasuna Said Kavling C No. 7-9, RT. 3/RW. 1, Kuningan, Karet Kuningan, Kecamatan Setiabudi, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12940',
+   'Jakarta Selatan', '12940'),
+  ('Gedung Graha Arda',
+   'Jalan HR. Rasuna Said Kavling B6, RT. 4/RW. 2, Kuningan, Setia Budi, Kecamatan Setiabudi, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12910',
+   'Jakarta Selatan', '12910')
+) as v(venue_name, address, city, postal_code)
+where not exists (
+  select 1 from public.venues x where x.venue_name = v.venue_name
+);
