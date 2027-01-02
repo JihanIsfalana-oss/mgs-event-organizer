@@ -7,7 +7,7 @@
 create or replace function public.record_payment(
   p_registration_id uuid,
   p_amount numeric,
-  p_method payment_method,
+  p_method public.payment_method,
   p_proof_path text default null
 ) returns uuid
 language plpgsql security definer set search_path = public, pg_temp
@@ -230,13 +230,13 @@ end
 $$;
 
 -- 6. Hak akses: default PUBLIC dicabut, hanya authenticated yang boleh memanggil.
-revoke all on function public.record_payment(uuid, numeric, payment_method, text) from public, anon;
+revoke all on function public.record_payment(uuid, numeric, public.payment_method, text) from public, anon;
 revoke all on function public.verify_payment(uuid) from public, anon;
 revoke all on function public.reject_payment(uuid, text) from public, anon;
 revoke all on function public.cancel_registration(uuid, text) from public, anon;
 revoke all on function public.record_manual_refund(uuid, numeric, text, timestamptz, text) from public, anon;
 
-grant execute on function public.record_payment(uuid, numeric, payment_method, text) to authenticated;
+grant execute on function public.record_payment(uuid, numeric, public.payment_method, text) to authenticated;
 grant execute on function public.verify_payment(uuid) to authenticated;
 grant execute on function public.reject_payment(uuid, text) to authenticated;
 grant execute on function public.cancel_registration(uuid, text) to authenticated;

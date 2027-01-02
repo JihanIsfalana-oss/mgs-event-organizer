@@ -31,6 +31,8 @@ fail=0
 build_db() {
   local db="$1"; shift
   psql -X -q -d postgres -c "DROP DATABASE IF EXISTS \"$db\"" -c "CREATE DATABASE \"$db\"" || return 1
+  # Samakan search_path dengan Supabase agar error tipe tanpa schema tertangkap di lokal.
+  psql -X -q -d postgres -c "ALTER DATABASE \"$db\" SET search_path = \"\$user\", public, extensions" || return 1
   for f in "$@"; do
     if ! psql -X -q -v ON_ERROR_STOP=1 -d "$db" -f "$f" > "$LOGDIR/build_$(basename "$f").log" 2>&1; then
       echo "GAGAL membangun: $f (lihat $LOGDIR/build_$(basename "$f").log)"
