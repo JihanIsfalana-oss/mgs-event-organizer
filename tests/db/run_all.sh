@@ -90,6 +90,7 @@ run_test() {
 run_test 0001 "$TESTS/0001_schema_test.sql"
 run_test 0002 "$TESTS/0002_rls_test.sql"
 run_test 0003 "$TESTS/0003_storage_ratelimit_test.sql"
+run_test 0004 "$TESTS/0004_payment_rpc_test.sql"
 
 if [ "$fail" -eq 0 ]; then echo "SEMUA LOLOS"; else echo "ADA KEGAGALAN"; fi
 exit "$fail"
