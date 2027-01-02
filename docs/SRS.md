@@ -8,9 +8,9 @@ Informasi Dokumen| Keterangan
 Nama Sistem| MG’S Event Organizer — Company Profile & Event Management System
 Nama Perusahaan| MG’S Event Organizer
 Identitas Brand| Majestic Grande (sesuai logo terlampir)
-Versi Dokumen| 1.3.2
+Versi Dokumen| 1.3.3
 Status| Revised Draft
-Tanggal Pembaruan| 1 Januari 2027
+Tanggal Pembaruan| 2 Januari 2027
 Standar Acuan| IEEE 29148-inspired SRS structure
 Database| PostgreSQL
 Backend Platform| Supabase
@@ -868,6 +868,7 @@ Permission| Deskripsi
 9. Permission admin.manage dan permission.manage hanya dimiliki dan diberikan oleh Super Admin (keputusan owner, bagian 19 butir 23).
 10. Basic Admin tidak dapat memberikan atau mencabut permission. Pemberian dan pencabutan permission hanya dilakukan oleh Super Admin. Pembatasan ini wajib ditegakkan di database (bagian 19 butir 31).
 11. Akun Basic Admin yang dinonaktifkan kehilangan akses segera, termasuk sesi yang sedang aktif.
+12. Klien publik dan akun admin tidak dapat mengubah status registrasi atau pembayaran secara langsung. Perubahan status hanya dilakukan melalui fungsi resmi yang memeriksa permission (lihat 8.4 butir 17).
 
 7.4 Example Permission Assignment
 
@@ -1007,6 +1008,12 @@ Atribut:
 - agreed_down_payment_amount (nominal DP yang disepakati; nullable untuk full_payment)
 - stand_id (nullable; kosong jika event tanpa stand)
 - registration_status
+- stand_allocation_status (held, allocated, released; lihat bagian 19 butir 13)
+- cancellation_window (tenant_over_7d, tenant_1_to_6d, system_unpaid_h7)
+- cancelled_at
+- cancellation_reason
+- replacement_required (true jika pembatalan 1 sampai 6 hari memerlukan pengganti; lihat butir 47)
+- replaces_registration_id (registrasi yang dibatalkan yang digantikan; unik; lihat butir 47)
 - created_at
 - updated_at
 
@@ -1183,6 +1190,9 @@ Relasi utama:
 13. Tabel payment_status_history diisi otomatis saat status pembayaran berubah.
 14. Job pembatalan otomatis hanya membatalkan registration jika jumlah pembayaran terverifikasi belum memenuhi kewajiban pembayaran yang tercatat; bukti yang baru diunggah tanpa verifikasi tidak dihitung sebagai pembayaran lunas.
 15. Gunakan unique constraint pada stands(venue_id, stand_number). Satu stand hanya dapat dialokasikan kepada satu registration aktif per event, ditegakkan di database melalui unique constraint pada event_registrations(event_id, stand_id) untuk registration berstatus submitted, awaiting_payment, atau confirmed.
+16. Nominal kesepakatan registrasi (agreed_fee_amount, payment_plan, agreed_down_payment_amount) tidak dapat diubah setelah ada pembayaran berstatus verified untuk registrasi tersebut (trigger guard_fee_after_verified; lihat butir 45).
+17. Status registrasi dan pembayaran hanya dapat diubah melalui fungsi resmi. Klien tidak memiliki hak UPDATE langsung pada kolom status (lihat 7.3 butir 12).
+18. Satu registrasi hanya dapat menjadi pengganti bagi satu registrasi yang dibatalkan, ditegakkan oleh unique constraint pada replaces_registration_id (lihat butir 47).
 
 8.5 Storage Specification
 
@@ -1215,6 +1225,7 @@ event_status: draft, published, closed, cancelled.
 registration_status: submitted, awaiting_payment, confirmed, rejected, cancelled.
 
 - Seluruh event berbayar. Pendaftaran masuk ke awaiting_payment setelah data pendaftaran diterima; menjadi confirmed setelah pembayaran diverifikasi.
+- Satu pembayaran terverifikasi, baik DP maupun parsial, sudah mengonfirmasi registrasi. Kewajiban pelunasan sebelum H-7 tetap berlaku (lihat butir 29 dan 46).
 - Status tampilan web "menunggu verifikasi" untuk pendaftaran yang stand-nya ditahan dipetakan ke registration_status = awaiting_payment (lihat bagian 19 butir 13).
 
 Transisi registration_status yang disetujui (bagian 19 butir 34): submitted ke awaiting_payment, submitted ke rejected, submitted ke cancelled, awaiting_payment ke confirmed, awaiting_payment ke rejected, awaiting_payment ke cancelled, dan confirmed ke cancelled. Status rejected dan cancelled merupakan status akhir. Transisi di luar daftar ini ditolak oleh database.
@@ -1401,6 +1412,8 @@ NFR-SEC-PRI-02 — Data pribadi tenant dan pendaftar tidak boleh ditampilkan kep
 - BR-PAY-04 — Pembayaran yang ditolak harus memiliki alasan.
 - BR-PAY-05 — Status pembayaran harus tercatat.
 - BR-PAY-06 — Nilai biaya dinyatakan dalam rupiah dan disimpan sebagai nilai numerik desimal (lihat bagian 19 butir 10).
+- BR-PAY-07 — Nominal kesepakatan registrasi tidak dapat diubah setelah ada pembayaran berstatus verified untuk registrasi tersebut (lihat butir 45).
+- BR-PAY-08 — Satu pembayaran terverifikasi, baik DP maupun parsial, mengonfirmasi registrasi. Kewajiban pelunasan sesuai butir 29 tetap berlaku (lihat butir 46).
 
   12.4 Tenant Cancellation Rules
 
@@ -1409,6 +1422,8 @@ NFR-SEC-PRI-02 — Data pribadi tenant dan pendaftar tidak boleh ditampilkan kep
 - BR-TEN-CAN-03 — Jika tenant membatalkan dalam rentang enam sampai satu hari sebelum loading, pembayaran DP/cash tidak dikembalikan dan tenant wajib mencari tenant pengganti.
 - BR-TEN-CAN-04 — Jika MG’S membatalkan event, seluruh pembayaran yang sudah diterima dari tenant dikembalikan.
 - BR-TEN-CAN-05 — Pembayaran dan verifikasinya tetap manual melalui admin dashboard. Human error pada pencatatan/verifikasi dapat memicu pembatalan otomatis yang keliru; catatan pembayaran harus dapat diaudit dan diperiksa sebelum/ketika pembatalan dijalankan. Tenggat DP/pelunasan, batas penggantian, dan definisi waktu kalender yang tepat harus ditentukan sebelum otomasi.
+- BR-TEN-CAN-06 — Pengganti dikonfirmasi klien kepada admin melalui WhatsApp dan dicatat admin di dashboard. Satu registrasi yang dibatalkan hanya memiliki satu pengganti (lihat butir 47).
+- BR-TEN-CAN-07 — Jika MGS membatalkan event, pengembalian dana dicatat pada hari pembatalan tersebut (lihat butir 48 dan 50).
 
   12.5 Budget Constraints
 
@@ -1550,6 +1565,7 @@ Pengujian terhadap:
 - Cancellation/refund rules by event loading date and verified payment total.
 - Fungsi kuota pada database dengan pendaftaran paralel.
 - Transisi status yang tidak diizinkan.
+- Kunci nominal setelah pembayaran terverifikasi, dan alur pengganti (butir 45 dan 47).
 
   15.3 System Testing
 
@@ -1729,7 +1745,7 @@ Node.js 18 sudah end-of-life| Tidak ada patch keamanan dari upstream| Pencatatan
 
 19. DECISION LOG AND PENDING CONFIRMATION
 
-Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item 10, 11, 12, 13, 15, 18, 20, 22, 23, 24, 26, 27, dan 28 diperbarui pada 25 Desember 2026. Item 10, 31, 34, 35, dan 29 sampai 38 diperbarui atau ditambahkan pada 29 Desember 2026. Item 33 dan 38 diperbarui, dan item 42 sampai 43 ditambahkan, pada 30 Desember 2026. Item 44 ditambahkan, pada 1 Januari 2027.
+Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item 10, 11, 12, 13, 15, 18, 20, 22, 23, 24, 26, 27, dan 28 diperbarui pada 25 Desember 2026. Item 10, 31, 34, 35, dan 29 sampai 38 diperbarui atau ditambahkan pada 29 Desember 2026. Item 33 dan 38 diperbarui, dan item 42 sampai 43 ditambahkan, pada 30 Desember 2026. Item 44 ditambahkan, pada 1 Januari 2027. Item 45 sampai 51 ditambahkan, pada 2 Januari 2027.
 
 1. **Dikonfirmasi** — Nama resmi perusahaan untuk kebutuhan administratif adalah MG’S Event Organizer.
 2. **Dikonfirmasi** — Majestic Grande merupakan kepanjangan resmi MG’S.
@@ -1776,6 +1792,13 @@ Item 1-21 diperbarui berdasarkan konfirmasi owner pada 24 Desember 2026. Item 10
 42. **Dikonfirmasi owner (30 Desember 2026)** - Tenant yang sudah lunas lalu membatalkan pada hari H-7 sebelum loading kehilangan seluruh pembayaran yang telah diterima dan tidak wajib mencari pengganti. Konsekuensi ini merupakan bagian dari butir 38.
 43. **Dikonfirmasi owner (30 Desember 2026)** - Data awal venue Wisma Kodel September dan Menara Duta menggunakan alamat pada bagian 13.1a. Kota Wisma Kodel September adalah Jakarta Selatan. Kota Menara Duta adalah Jakarta Selatan.
 44. **Dikonfirmasi owner (1 Januari 2027)** - Tipe tenant (company atau individual) merupakan atribut tenant master dan disimpan di tabel tenants. Tipe ditetapkan saat tenant pertama kali dibuat berdasarkan email (butir 32). Pendaftaran ulang dengan email yang sama tidak mengubah tipe tenant yang sudah tersimpan. Registrasi tidak lagi menyimpan tipe tenant sendiri.
+45. **Dikonfirmasi owner (2 Januari 2027)** - Nominal kesepakatan (total biaya, skema pembayaran, dan nominal DP) hanya dapat diubah oleh admin yang berwenang, yaitu super admin atau basic admin dengan permission registration.update. Tenant dan klien publik tidak dapat mengubahnya. Setelah ada satu pembayaran berstatus verified untuk registrasi tersebut, nominal dan skema terkunci, dan database menolak perubahan (lihat 8.4 butir 16 dan BR-PAY-07).
+46. **Dikonfirmasi owner (2 Januari 2027)** - Satu pembayaran terverifikasi, baik DP maupun pembayaran parsial, mengonfirmasi registrasi (status confirmed). Konfirmasi ini tidak menghapus kewajiban pelunasan. Tagihan wajib lunas penuh sebelum H-7 sesuai butir 29. Jika belum lunas pada H-7, registrasi dibatalkan otomatis.
+47. **Dikonfirmasi owner (2 Januari 2027)** - Pengganti bagi tenant yang membatalkan pada jendela 1 sampai 6 hari sebelum loading dikonfirmasi klien kepada admin melalui WhatsApp. Admin kemudian mencatat pengganti di dashboard, dan sistem menghubungkan registrasi pengganti dengan registrasi yang dibatalkan. Satu registrasi yang dibatalkan hanya memiliki satu pengganti, dan satu registrasi hanya dapat menjadi pengganti untuk satu registrasi yang dibatalkan. Rekomendasi analis, menunggu konfirmasi owner: pengganti harus mendaftar pada event yang sama dan berstatus aktif.
+48. **Dikonfirmasi owner (2 Januari 2027)** - Jika MGS membatalkan event, seluruh pembayaran yang telah diterima dikembalikan, dan admin mencatat pengembalian dana pada hari pembatalan tersebut. Ketepatan tanggal ini saat ini dijaga oleh prosedur admin, karena sistem belum menyimpan tanggal pembatalan event (lihat butir 50).
+49. **Dikonfirmasi owner (2 Januari 2027)** - Aktivitas login dan logout admin dicatat dari sisi server aplikasi (Edge Function) ke activity_logs, dengan actor_id dari sesi yang telah diverifikasi. Klien tidak dapat menulis atau mengubah catatan tersebut, karena fungsi pencatat hanya dapat dieksekusi oleh service_role. Sumber internal auth.audit_log_entries tidak digunakan sebagai sumber audit utama karena tabel tersebut belum terverifikasi dan retensinya belum dipastikan. Rekomendasi analis, menunggu konfirmasi owner: percobaan login yang gagal dicatat apabila dapat ditangkap oleh server aplikasi. Kegagalan yang terjadi di luar aplikasi tidak tercatat, dan batasan ini harus dicantumkan di dokumen keamanan.
+50. **Terbuka** - Pencatatan tanggal pembatalan event sebagai kolom sistem (events.cancelled_at), atau cukup melalui prosedur admin seperti pada butir 48. Keputusan ini belum boleh diimplementasikan sebagai aturan permanen.
+51. **Terbuka** - Batas jumlah percobaan login gagal sebelum akun dikunci sementara, dan mekanisme pemberitahuan kepada admin. Belum ditetapkan oleh owner.
 
 Keputusan yang belum dikonfirmasi tidak boleh diimplementasikan sebagai aturan bisnis permanen.
 
@@ -1833,6 +1856,7 @@ Version| Date| Description
 1.3.0| 29 December 2026| Keputusan owner atas pertanyaan terbuka (bagian 19 butir 29 sampai 38): pelunasan penuh untuk pembatalan H-7 (29), email unik literal termasuk batal (30), hanya Super Admin memberi permission (31), tenant master dipakai ulang per email (32), kedua daftar venue valid (33), transisi registrasi disetujui (34), enam permission usulan disetujui (35), loading boleh sama dengan tanggal mulai (36), format kode registrasi 10 karakter (37), jendela pembatalan tenant tepat H-7 belum ditetapkan (38), jadwal auto-cancel 00:00 WIB (39), registrasi tanpa nilai tagihan dilewati dan dicatat (40), upload bukti oleh admin aktif (41)
 1.3.1| 30 December 2026| Penutupan butir 38 (jendela pembatalan H-7 tenant, BR-TEN-CAN-02 diperbarui); butir 42 (konsekuensi pembatalan H-7 untuk tenant lunas); butir 43 dan bagian 13.1a (alamat Gedung Lina final, Wisma Kodel September, dan Menara Duta); butir 33 diperbarui
 1.3.2| 1 January 2027| Tipe tenant pindah dari event_registrations ke tenants (8.2 butir 6 dan 7; bagian 19 butir 44)
+1.3.3| 2 January 2027| Butir 45 sampai 49 (kunci nominal, DP mengonfirmasi dengan kewajiban pelunasan, pengganti via WA, refund pada hari pembatalan MGS, audit login jalur server); butir 50 dan 51 terbuka; 7.3 butir 12; 8.2 entitas 7; 8.4 butir 16 sampai 18; 8.6; 12.3 BR-PAY-07 dan BR-PAY-08; 12.4 BR-TEN-CAN-06 dan BR-TEN-CAN-07; 15.2
 
 Appendix C — Technical Baseline
 
