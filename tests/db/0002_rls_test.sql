@@ -177,12 +177,11 @@ select test_harness.expect_rows($q$update public.events set event_status = 'clos
 select test_harness.expect_rows($q$update public.events set event_status = 'published' where slug = 'bz-jan'$q$, 1, 'SA: closed -> published (buka kembali, butir 15)');
 select test_harness.expect_fail($q$update public.events set event_status = 'draft' where slug = 'bz-jan'$q$, 'SA: published -> draft ditolak transisi', '23514', 'Transisi event_status');
 select test_harness.expect_rows($q$update public.events set event_status = 'published' where slug = 'bz-draft'$q$, 1, 'SA: draft -> published');
-select test_harness.expect_ok($q$insert into public.payments (registration_id, amount, payment_method) select id, 100000, 'bank_transfer' from public.event_registrations where contact_email = 'c@x'$q$, 'SA: catat pembayaran c@x (pending)');
-select test_harness.expect_rows($q$update public.payments set payment_status = 'submitted' where registration_id in (select id from public.event_registrations where contact_email = 'c@x')$q$, 1, 'SA: pending -> submitted (c@x)');
-select test_harness.expect_fail($q$update public.payments set payment_status = 'verified', verified_by = 'a0000000-0000-0000-0000-000000000002', verified_at = now() where registration_id in (select id from public.event_registrations where contact_email = 'c@x')$q$, 'verified_by harus admin yang sedang login (spoof ditolak)', '42501', 'verified_by');
-select test_harness.expect_rows($q$update public.payments set payment_status = 'verified', verified_by = 'a0000000-0000-0000-0000-000000000001', verified_at = now() where registration_id in (select id from public.event_registrations where contact_email = 'c@x')$q$, 1, 'SA: submitted -> verified');
-select test_harness.expect_fail($q$update public.payments set payment_status = 'pending' where registration_id in (select id from public.event_registrations where contact_email = 'c@x')$q$, 'verified -> pending ditolak', '23514', 'Transisi payment_status');
-select test_harness.expect_rows($q$update public.event_registrations set registration_status = 'confirmed' where contact_email = 'e@x'$q$, 1, 'SA: awaiting_payment -> confirmed (e@x lunas)');
+select test_harness.expect_ok($q$select public.record_payment((select id from public.event_registrations where contact_email = 'c@x'), 100000, 'bank_transfer', null)$q$, 'SA: catat pembayaran c@x via record_payment');
+select test_harness.expect_fail($q$update public.payments set payment_status = 'verified' where registration_id in (select id from public.event_registrations where contact_email = 'c@x')$q$, 'status pembayaran tidak dapat diubah langsung (SA)', '42501');
+select test_harness.expect_ok($q$select public.verify_payment((select p.id from public.payments p join public.event_registrations r on r.id = p.registration_id where r.contact_email = 'c@x'))$q$, 'SA: verify_payment c@x');
+select test_harness.expect_fail($q$update public.payments set payment_status = 'pending' where registration_id in (select id from public.event_registrations where contact_email = 'c@x')$q$, 'verified -> pending langsung ditolak', '42501');
+select test_harness.expect_fail($q$update public.event_registrations set registration_status = 'confirmed' where contact_email = 'e@x'$q$, 'konfirmasi registrasi langsung ditolak (tahap 2)', '42501');
 
 -- ===== E. Pendaftaran: duplikasi, stand, kuota (sebagai postgres = server) =====
 select '===== E. Pendaftaran =====' as info;
