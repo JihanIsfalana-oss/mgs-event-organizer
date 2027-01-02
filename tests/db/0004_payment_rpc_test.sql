@@ -139,7 +139,7 @@ select test_harness.expect_fail(format($q$select public.record_payment(%L, 10000
 
 reset role; select set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-000000000002', false); set role authenticated;
 select test_harness.expect_fail(format($q$insert into public.payments (registration_id, amount, payment_method) values (%L, 100000, 'cash')$q$, current_setting('test.r1')),
-  'payment.record saja tidak dapat insert pembayaran langsung (RLS)', '42501', 'row-level security');
+  'payment.record tidak dapat insert pembayaran langsung (grant dicabut)', '42501');
 
 -- ===== B. record_payment =====
 select '===== B. record_payment =====' as info;
@@ -190,34 +190,19 @@ select test_harness.expect_ok(format($q$select public.record_payment(%L, 300000,
 reset role;
 select set_config('test.pay4b', (select id::text from public.payments where registration_id = current_setting('test.r4')::uuid and payment_status = 'submitted'), false);
 
--- ===== D. Jalur langsung ke payments =====
-select '===== D. Jalur langsung ke payments =====' as info;
+-- ===== D. Jalur langsung ditutup (tahap 2) =====
+select '===== D. Jalur langsung ditutup (tahap 2) =====' as info;
 reset role; select set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-000000000002', false); set role authenticated;
-select test_harness.expect_rows(format($q$update public.payments set payment_status = 'verified' where id = %L$q$, current_setting('test.pay4b')),
-  0, 'payment.record tidak dapat mengubah status pembayaran langsung (RLS)');
+select test_harness.expect_fail(format($q$update public.payments set payment_status = 'verified' where id = %L$q$, current_setting('test.pay4b')),
+  'payment.record tidak dapat mengubah status pembayaran langsung', '42501');
 
--- KNOWN GAP (tahap 2): verifikasi langsung ke payments tanpa RPC. Update dibatalkan lagi (rollback).
--- Nol baris dicatat sebagai FAIL, karena itu berarti baris tidak terlihat dan tes tidak meaningful.
 reset role; select set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-000000000003', false); set role authenticated;
-do $$
-declare n integer;
-begin
-  update public.payments
-     set payment_status = 'verified', verified_by = auth.uid(), verified_at = now()
-   where id = current_setting('test.pay4b')::uuid;
-  get diagnostics n = row_count;
-  if n = 0 then
-    raise notice 'FAIL (KNOWN GAP tidak dapat diuji: baris tidak terlihat, periksa payment.read)';
-  else
-    raise notice 'KNOWN GAP (tahap 2): verifikasi langsung ke payments tanpa RPC, baris terdampak=%. Setelah tahap 2, ganti menjadi expect_fail.', n;
-  end if;
-  raise exception 'rollback_known_gap';
-exception when others then
-  if sqlerrm <> 'rollback_known_gap' then
-    raise notice 'KNOWN GAP (tahap 2) tertutup: % | %', sqlstate, sqlerrm;
-  end if;
-end
-$$;
+select test_harness.expect_fail(format($q$update public.payments set payment_status = 'verified', verified_by = auth.uid(), verified_at = now() where id = %L$q$, current_setting('test.pay4b')),
+  'KNOWN GAP ditutup: verifikasi langsung ke payments ditolak (payment.verify)', '42501');
+select test_harness.expect_fail(format($q$update public.event_registrations set registration_status = 'confirmed' where id = %L$q$, current_setting('test.r4')),
+  'konfirmasi registrasi langsung ditolak (payment.verify)', '42501');
+select test_harness.expect_fail(format($q$insert into public.payment_refunds (registration_id, amount, reason, recorded_by, refunded_at) values (%L, 1, 'x', auth.uid(), now())$q$, current_setting('test.r1')),
+  'refund langsung ke payment_refunds ditolak', '42501');
 
 -- ===== E. cancel_registration =====
 select '===== E. cancel_registration =====' as info;
